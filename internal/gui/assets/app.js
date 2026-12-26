@@ -5284,11 +5284,7 @@ function effortSeg(a, f) {
   rail.append(el("span", "fill"));
   const ticks = el("span", "effort-ticks");
   ticks.setAttribute("aria-hidden", "true");
-  ticks.append(...options.map((_, i) => {
-    const dot = el("i");
-    dot.style.setProperty("--at", i / last);
-    return dot;
-  }));
+  effortTicks(ticks, options);
   track.append(rail, ticks, el("span", "knob"));
   const ends = el("div", "effort-ends");
   ends.setAttribute("aria-hidden", "true");
@@ -5298,7 +5294,7 @@ function effortSeg(a, f) {
   const show = (i) => {
     at = i;
     track.style.setProperty("--p", i / last);
-    [...ticks.children].forEach((dot, j) => { dot.classList.toggle("on", j < i); dot.classList.toggle("cur", j === i); });
+    markTicks(ticks, i);
     value.textContent = effortName(options[i]);
     track.setAttribute("aria-valuenow", String(i));
     track.setAttribute("aria-valuetext", effortName(options[i]));
@@ -5333,6 +5329,19 @@ function effortSaid(a, f, o) {
   saidOk(msg, undefined, a);
 }
 
+function effortTicks(ticks, options) {
+  const last = Math.max(1, options.length - 1);
+  ticks.replaceChildren(...options.map((_, i) => {
+    const dot = el("i");
+    dot.style.setProperty("--at", i / last);
+    return dot;
+  }));
+}
+
+function markTicks(ticks, i) {
+  [...ticks.children].forEach((dot, j) => { dot.classList.toggle("on", j < i); dot.classList.toggle("cur", j === i); });
+}
+
 function renderEffortPicker() {
   const range = $("#effortRange");
   const options = pick.options;
@@ -5344,14 +5353,10 @@ function renderEffortPicker() {
   $("#effortMax").textContent = effortName(options[options.length - 1]);
   // a dot at every level, so the stops show before the thumb gets there
   const ticks = $("#effortTicks");
-  ticks.replaceChildren(...options.map((_, i) => {
-    const dot = el("i");
-    dot.style.setProperty("--at", options.length > 1 ? i / (options.length - 1) : 0);
-    return dot;
-  }));
+  effortTicks(ticks, options);
   const update = () => {
     const i = Number(range.value);
-    [...ticks.children].forEach((dot, j) => { dot.classList.toggle("on", j < i); dot.classList.toggle("cur", j === i); });
+    markTicks(ticks, i);
     $("#effortValue").textContent = effortName(options[i]);
     const fill = `${options.length > 1 ? 100 * i / (options.length - 1) : 0}%`;
     range.style.setProperty("--fill", fill);

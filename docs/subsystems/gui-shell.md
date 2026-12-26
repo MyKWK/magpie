@@ -639,7 +639,8 @@ an enabled choice clicks that button once, so the usual validation,
 draft checks and saves still run. Escape, losing capture and releasing
 away from the strip cancel the drag. Reduced motion skips the stretch
 and spring. `liquid-drag.test.cjs` covers both motion preferences,
-including a tap that ends before the module arrives.
+including a tap that ends before the module arrives. If the pointer is
+still down when it arrives, the thumb catches up to the last position.
 
 ### Routing group editor's heading and ring
 

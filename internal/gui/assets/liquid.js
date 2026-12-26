@@ -2,7 +2,7 @@
 // setting must not run its save, and leaving a draft still needs consent.
 let active;
 
-export function press(e, button) {
+export function press(e, button, latest) {
   if (active || !e.isPrimary || e.button || e.ctrlKey || button.disabled || !button.isConnected) return;
   const box = button.parentElement;
   if (!box.matches(".segs, .top .seg, .ptabs, .set-tabs, .rt-flow-tabs")) return;
@@ -138,4 +138,5 @@ export function press(e, button) {
     ["lostpointercapture", lost], ["keydown", key], ["resize", cancel], ["blur", ev => { if (ev.target === window) cancel(); }],
     ["scroll", ev => { if (ev.target === box || ev.target.contains?.(box)) cancel(); }]];
   for (const [type, fn] of listeners) addEventListener(type, fn, true);
+  if (latest) move(latest);
 }

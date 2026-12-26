@@ -70,7 +70,7 @@ async function coldTap(page) {
   assert.ok(Math.abs(x - (await current.boundingBox()).x) < 1.5, "an old press must not drag on hover");
 }
 
-async function drag(page, strip, from, to, { cancel = false, saves = [] } = {}) {
+async function drag(page, strip, from, to, { cancel = false, saves = [], releaseImport } = {}) {
   await settled(page, strip, from);
   const box = page.locator(strip);
   const start = box.locator(from), end = box.locator(to);
@@ -80,6 +80,9 @@ async function drag(page, strip, from, to, { cancel = false, saves = [] } = {}) 
   await page.mouse.move(x, y);
   await page.mouse.down();
   await page.mouse.move(x + dx / 2, y, { steps: 5 });
+  releaseImport?.();
+  // A new document (including Settings) loads the drag handler on demand.
+  await page.evaluate(async () => { await import("/liquid.js"); });
   await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
   const thumb = await box.locator(":scope > .thumb").boundingBox();
   const progress = (thumb.x + thumb.width / 2 - x) / dx;
@@ -141,7 +144,16 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
       await page.route("**/*", serve(lang, saves));
       await page.goto("http://magpie.test/?view=library");
       if (lang === "zh") await coldTap(page);
-      await drag(page, "#view-library .lib-tabs", '[data-seg="instructions"]', '[data-seg="mcp"]');
+      // Finish the first import while the pointer is held still halfway.
+      let releaseImport;
+      if (lang === "en") {
+        const gate = new Promise(resolve => { releaseImport = resolve; });
+        await page.route("**/liquid.js*", async route => {
+          await gate;
+          await route.fallback();
+        }, { times: 1 });
+      }
+      await drag(page, "#view-library .lib-tabs", '[data-seg="instructions"]', '[data-seg="mcp"]', { releaseImport });
       assert.equal(await page.evaluate(() => localStorage.getItem("magpie.libTab")), "mcp");
       await drag(page, "#nav", '[data-view="library"]', '[data-view="providers"]');
       await page.locator("#view-providers").waitFor();

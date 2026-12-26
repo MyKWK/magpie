@@ -27,13 +27,16 @@ function bindStops(track, rail, last, show, commit) {
 
 // Load drag handling only when a sliding control is reached. A tap still
 // belongs to its button, even while this module is on its way.
-let grip;
+let grip, latest;
+addEventListener("pointermove", e => {
+  if (grip?.pointerId === e.pointerId) latest = e;
+}, true);
 // A button losing focus as its neighbour is pressed is not a window blur.
 for (const type of ["pointerup", "pointercancel", "blur"])
-  addEventListener(type, () => { grip = null; }, type !== "blur");
+  addEventListener(type, () => { grip = latest = null; }, type !== "blur");
 for (const type of ["pointerover", "pointerdown"]) addEventListener(type, e => {
   const b = e.target.closest?.("button.on");
   if (!b || !e.isPrimary) return;
-  if (type === "pointerdown") grip = e;
-  import("./liquid.js").then(m => { if (grip === e) m.press(e, b); }, () => {});
+  if (type === "pointerdown") grip = e, latest = null;
+  import("./liquid.js").then(m => { if (grip === e) m.press(e, b, latest), grip = latest = null; }, () => {});
 }, true);

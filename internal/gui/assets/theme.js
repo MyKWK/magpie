@@ -4,23 +4,22 @@
 // and default size first, then change as the page loaded.
 (function () {
   var asked = new URLSearchParams(location.search).get("theme");
-  var prefs = window.bootPrefs;
+  var prefs = window.bootPrefs || {}, root = document.documentElement;
   // The server's look key is accent,wallpaper-stamp followed by the
   // contrast preference. Respect a custom appearance from first paint.
   window.glassLook = function (key) {
-    var root = document.documentElement;
     root.toggleAttribute("data-custom-accent", !!key.split(",")[0]);
     root.toggleAttribute("data-picture", /,\d/.test(key));
     root.toggleAttribute("data-contrast", key.endsWith("more"));
   };
-  window.glassLook(prefs && prefs.look || ",");
-  var saved = prefs && prefs.theme;
+  window.glassLook(prefs.look || ",");
+  var saved = prefs.theme;
   var theme = asked || (saved && saved !== "system" ? saved : "");
-  if (theme) document.documentElement.dataset.theme = theme;
-  if (prefs && prefs.colorblind) document.documentElement.dataset.colorblind = "1";
-  if (prefs && prefs.reduceMotion) document.documentElement.dataset.motion = "reduce";
-  if (prefs && prefs.noBird) document.documentElement.dataset.bird = "off";
-  if (prefs) document.documentElement.style.setProperty("--zoom", prefs.web ? 1 : (prefs.textSize || 100) / 100);
+  if (theme) root.dataset.theme = theme;
+  if (prefs.colorblind) root.dataset.colorblind = "1";
+  if (prefs.reduceMotion) root.dataset.motion = "reduce";
+  if (prefs.noBird) root.dataset.bird = "off";
+  if (window.bootPrefs) root.style.setProperty("--zoom", prefs.web ? 1 : (prefs.textSize || 100) / 100);
 })();
 
 // Settings' Reduce motion (#3813) applies the stylesheets' reduced-motion
