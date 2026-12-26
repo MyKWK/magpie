@@ -626,6 +626,7 @@ function artifactsPage() {
       seg.append(b);
     }
     bar.append(seg);
+    slide(seg, "artifact-filter");
     if (folders.length) {
       const fwrap = el("div", "art-folders");
       for (const f of folders) {

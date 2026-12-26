@@ -144,6 +144,10 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
         await page.waitForTimeout(300);
         await page.locator("#setTab-general").click();
         await page.locator("#lightweightSegs .opt").first().waitFor();
+        // A closed details element can give its options an offsetParent
+        // before their thumbs are laid out. Include the advanced rows in
+        // every measurement by expanding them before recording starts.
+        await page.locator("#generalMore").evaluate((d) => { d.open = true; });
         await underPicks(page, "General shown from another tab");
 
         const opt = (i) => page.locator("#lightweightSegs .opt").nth(i);

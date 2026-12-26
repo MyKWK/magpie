@@ -27,6 +27,7 @@ func mainMacWindow() application.MacWindow {
 		// placed the traffic lights, and in the earlier one made unified,
 		// which centres them level with the logo (plainTitlebar)
 		TitleBar: application.MacTitleBarHiddenInset,
+		Backdrop: application.MacBackdropTranslucent,
 		CollectionBehavior: application.MacWindowCollectionBehaviorMoveToActiveSpace |
 			application.MacWindowCollectionBehaviorFullScreenPrimary,
 	}

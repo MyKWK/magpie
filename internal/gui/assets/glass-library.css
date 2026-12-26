@@ -1,0 +1,114 @@
+/* Library sheets share a rim. Keep the rows themselves free of filters:
+   windowed() measures skill rows, and the agent hands fan within them. */
+:where(html:not(.omarchy)) #view-library .lib-intro { color: var(--fg-2); }
+:where(html:not(.omarchy)) #view-library .lib-groups { gap: 14px; }
+:where(html:not(.omarchy)) #view-library .lib-grouphead:not(:hover) { background: var(--glass-control); }
+:where(html:not(.omarchy)) #view-library .lib-parts { padding: 3px; background: var(--glass-control); border-radius: 20px; box-shadow: var(--glass-shadow); }
+:where(html:not(.omarchy)) #view-library .lib-parts > :is(.opt, .thumb) { border-radius: 16px; }
+:where(html:not(.omarchy)) #view-library .lib-parts .opt { min-height: 28px; }
+:where(html:not(.omarchy)) #view-library .lib-parts .opt.on { color: var(--glass-action); }
+:where(html:not(.omarchy)) #view-library :is(.lib-headacts, .lib-membar, .lib-sets, .row-head, .lib-savebar) > .text,
+:where(html:not(.omarchy)) #view-library :is(.lib-sets, .lib-install) .text.action { border-radius: 16px; }
+:where(html:not(.omarchy)) #view-library .lib-headacts > .text:not(:hover, [aria-pressed=true]),
+:where(html:not(.omarchy)) #view-library .lib-server > .lib-test:not(:disabled, :hover) {
+  border-radius: 16px; color: var(--fg-2); background: var(--glass-control); box-shadow: var(--glass-lift);
+}
+:where(html:not(.omarchy)) #view-library :is(.lib-pickbar, .lib-savebar) {
+  border-radius: 18px; box-shadow: var(--glass-lift);
+  -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+}
+:where(html:not(.omarchy)) #view-library .lib-sets .lib-detail { background: transparent; }
+:where(html:not(.omarchy)) #view-library .lib-sets .lib-set.open { background: var(--glass-control); }
+:where(html:not(.omarchy)) #view-library .lib-sets .lib-subbar { border-radius: 16px; }
+:where(html:not(.omarchy)) #view-library .lib-sets .lib-subtab { border-radius: 12px; }
+:where(html:not(.omarchy)) #view-library .lib-sets .lib-text { background: var(--glass-control); border-radius: 14px; }
+:where(html:not(.omarchy)) #view-library :is(.lib-setname, .lib-memq, .lib-skillq) { border-radius: 16px; }
+:where(html:not(.omarchy)) #view-library :is(.lib-setname, .lib-memq, .lib-skillq):not(:focus) {
+  background: var(--glass-control); border-color: var(--glass-edge); box-shadow: var(--glass-lift);
+}
+
+/* The four activity tiles are buttons. Keep the chart in its own panel
+   below them when one is expanded. */
+:where(html:not(.omarchy)) #view-library .lib-body > .lib-memstats {
+  background: none; box-shadow: none; border: 0; overflow: visible;
+}
+:where(html:not(.omarchy)) #view-library .ms-head { padding: 2px 2px 10px; }
+:where(html:not(.omarchy)) #view-library .ms-title { font-size: 14px; color: var(--fg); }
+:where(html:not(.omarchy)) #view-library .ms-tiles { padding: 0; gap: 10px; }
+:where(html:not(.omarchy)) #view-library .ms-tile {
+  background: var(--glass-card); box-shadow: var(--glass-shadow); border-radius: 17px;
+}
+:where(html:not(.omarchy)) #view-library .ms-tile:is(:hover, .on) { background: var(--glass-selected); }
+:where(html:not(.omarchy)) #view-library .ms-tile.on { box-shadow: inset 0 0 0 1px var(--accent), var(--glass-shadow); }
+:where(html:not(.omarchy)) #view-library .ms-tile[data-metric="recall"] { --metric: color-mix(in srgb, var(--glass-action), var(--green)); }
+@supports not (color: color-mix(in srgb, red, blue)) {
+  :where(html:not(.omarchy)) #view-library .ms-tile[data-metric="recall"] { --metric: var(--glass-action); }
+}
+:where(html:not(.omarchy)) #view-library .ms-tile[data-metric="updated"] { --metric: var(--accent); }
+:where(html:not(.omarchy)) #view-library .ms-tile[data-metric="cleaned"] { --metric: var(--green); }
+:where(html:not(.omarchy)) #view-library .ms-spark i { background: var(--metric, var(--glass-action)); border-radius: 3px 3px 0 0; }
+:where(html:not(.omarchy)) #view-library .ms-chart {
+  margin: 12px 0 0; padding-inline: 16px; background: var(--glass-card);
+  border: 1px solid var(--glass-edge); border-radius: 20px; box-shadow: var(--glass-shadow);
+}
+
+@media (min-width: 1100px) {
+  :where(html:not(.omarchy)) #view-library .lib-headacts > .text { min-height: 30px; }
+  :where(html:not(.omarchy)) #view-library .lib-body > .lib-intro { margin-block: 10px 16px; font-size: 13px; }
+  :where(html:not(.omarchy)) #view-library .lib-body > .row-head { margin-bottom: 10px; }
+  :where(html:not(.omarchy)) #view-library :is(.lib-membar, .lib-serverhead, .lib-skillshead) > :is(input, .text, .lib-menu) { min-height: 32px; border-radius: 18px; }
+  :where(html:not(.omarchy)) #view-library :is(.lib-membar, .lib-serverhead, .lib-skillshead) > .segs .opt { min-height: 28px; }
+  :where(html:not(.omarchy)) #view-library .lib-body > .lib-list > .row.lib-row { padding-block: 12px; }
+  :where(html:not(.omarchy)) #view-library .lib-body > .lib-list > .row.lib-row > .who > .sub { margin-top: 3px; }
+  :where(html:not(.omarchy)) #view-library .lib-grouphead { min-height: 60px; }
+  :where(html:not(.omarchy)) #view-library .lib-parts .opt { min-height: 30px; padding-inline: 16px; font-size: 13px; }
+  :where(html:not(.omarchy)) #view-library .lib-sets > .lib-cardhead { padding: 16px; }
+  :where(html:not(.omarchy)) #view-library .lib-sets > .lib-cardhead b { font-size: 15px; }
+  :where(html:not(.omarchy)) #view-library .lib-sets .lib-detail { padding: 14px 16px; gap: 12px; }
+  :where(html:not(.omarchy)) #view-library .lib-sets .lib-text { padding: 14px 16px; font-size: 13px; line-height: 1.75; }
+  :where(html:not(.omarchy)) #view-library .lib-sets > .lib-setadd { padding: 12px 16px; }
+  :where(html:not(.omarchy)) #view-library .lib-savebar { padding: 10px 12px 10px 18px; }
+  :where(html:not(.omarchy)) #view-library .ms-tiles { gap: 16px; }
+  :where(html:not(.omarchy)) #view-library .ms-tile { padding: 14px 16px; border-radius: 21px; }
+  :where(html:not(.omarchy)) #view-library .ms-value span { font-size: 26px; }
+  :where(html:not(.omarchy)) #view-library .ms-spark { height: 27px; }
+  :where(html:not(.omarchy)) #view-library .lib-membar { margin-bottom: 14px; }
+}
+
+@media (min-width: 1240px) {
+  :where(html:not(.omarchy)) #view-library .ms-tile { display: grid; grid-template-columns: minmax(0, 1fr) 38%; row-gap: 4px; align-items: center; }
+  :where(html:not(.omarchy)) #view-library :is(.ms-name, .ms-sub) { grid-column: 1 / -1; }
+  :where(html:not(.omarchy)) #view-library .ms-spark { grid-area: 2 / 2; height: 40px; margin-top: 0; gap: 1px; }
+
+  /* The editor and the agents reading it stay together. A remote library
+     without local agents keeps the full width, as do project settings. */
+  :where(html:not(.omarchy)) #view-library .lib-body.lib-with-agents {
+    display: grid; grid-template-columns: minmax(0, 1.54fr) minmax(365px, 1fr);
+    grid-template-rows: auto auto 1fr; column-gap: 16px; align-items: start;
+  }
+  :where(html:not(.omarchy)) #view-library .lib-body.lib-following { grid-template-rows: auto auto auto 1fr; }
+  :where(html:not(.omarchy)) #view-library .lib-body.lib-with-agents > * { grid-column: 1 / -1; min-width: 0; }
+  :where(html:not(.omarchy)) #view-library .lib-body > .lib-sets { grid-column: 1; grid-row: span 2; }
+  :where(html:not(.omarchy)) #view-library .lib-sets + .row-head {
+    grid-column: 2; margin: 0; padding: 16px; flex-wrap: wrap; gap: 6px 10px;
+    border-radius: 20px 20px 0 0; background: var(--glass-card); box-shadow: var(--glass-shadow);
+  }
+  :where(html:not(.omarchy)) #view-library .lib-sets + .row-head > .label { color: var(--fg); text-transform: none; letter-spacing: normal; font-size: 15px; }
+  :where(html:not(.omarchy)) #view-library .lib-sets + .row-head .note { color: var(--muted); }
+  :where(html:not(.omarchy)) #view-library .lib-sets + .row-head .note:last-child { flex-basis: 100%; white-space: normal; }
+  :where(html:not(.omarchy)) #view-library .lib-sets + .row-head + .lib-list { grid-column: 2; border-radius: 0 0 20px 20px; }
+  :where(html:not(.omarchy)) #view-library .lib-sets + .row-head + .lib-list .lib-tags { max-width: 40%; }
+  :where(html:not(.omarchy)) #view-library .lib-sets + .row-head + .lib-list .lib-tag { flex-shrink: 1; min-height: 20px; height: auto; white-space: normal; }
+
+  /* Independent column heights keep the search and results together
+     when the advanced settings or a memory editor expands. */
+  :where(html:not(.omarchy)) #view-library .lib-body.lib-with-memory { display: flow-root; --mem-side: 35%; }
+  :where(html:not(.omarchy)) #view-library :is(.lib-memcard, .lib-memcard + .lib-memmore) {
+    float: right; clear: right; width: var(--mem-side); margin-left: 16px;
+  }
+  :where(html:not(.omarchy)) #view-library .lib-memcard .lib-row { flex-wrap: wrap; }
+  :where(html:not(.omarchy)) #view-library .lib-memcard .who { flex: 1 1 140px; }
+  :where(html:not(.omarchy)) #view-library .lib-memcard .who :is(.name, .sub) { white-space: normal; }
+  :where(html:not(.omarchy)) #view-library .lib-memcard .lib-acts { max-width: 100%; flex-wrap: wrap; justify-content: flex-end; }
+  :where(html:not(.omarchy)) #view-library .lib-memcard ~ :is(.lib-membar, .lib-mems, .lib-memsugg, .lib-mempickbar, .lib-memreview) { margin-right: calc(var(--mem-side) + 16px); }
+}

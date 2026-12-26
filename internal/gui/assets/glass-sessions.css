@@ -1,0 +1,172 @@
+/* Sessions and Artifacts share the search field and segmented filter. Keep
+   the agent strip's horizontal measurements for its collapse into a picker. */
+:where(html:not(.omarchy)) :is(.sm-head, .art-head) .sess-filter { padding-inline: 12px; }
+:where(html:not(.omarchy)) :is(.sm-head, .art-head) .sess-filter:focus { border-color: var(--accent); }
+:where(html:not(.omarchy)) :is(.sm-head .sm-agents, .art-filters .art-segs) {
+  background: var(--glass-control);
+  border-radius: 999px;
+}
+:where(html:not(.omarchy)) :is(.sm-agents, .art-segs) :is(.opt, .thumb),
+:where(html:not(.omarchy)) .sm-head :is(.text, .sm-agent-pick) { border-radius: 999px; }
+body :is(.sm-agents, .art-filters .art-segs) > .opt.on {
+  background: transparent;
+  box-shadow: none;
+}
+:where(html:not(.omarchy, [data-custom-accent], [data-contrast])) :is(.sm-agents, .art-filters .art-segs) .opt.on { color: var(--glass-action); }
+:where(html:not(.omarchy)) .sm-agents .opt.on em { color: inherit; }
+@media (min-width: 761px) {
+  :where(html:not(.omarchy)) .sm-head { margin-bottom: 16px; }
+  :where(html:not(.omarchy)) .sm-head :is(.text, .sm-agent-pick, .sm-filter),
+  :where(html:not(.omarchy)) .art-head .sess-filter { min-height: 36px; }
+  :where(html:not(.omarchy)) .sm-head .sm-find-opts { width: 36px; }
+  :where(html:not(.omarchy)) .sm-head :is(.sm-select, .sm-find-opts, .sm-agent-pick):not(:hover, .on, .open) {
+    color: var(--fg-2);
+    background: var(--glass-control);
+    box-shadow: var(--glass-lift);
+  }
+  :where(html:not(.omarchy)) :is(.sm-agents, .art-filters .art-segs) .opt { height: 30px; }
+}
+
+/* One surface per tree. Inset only when the row has room for all the
+   columns, leaving the narrow layout and the subagent offsets intact. */
+:where(html:not(.omarchy)) .sm-tree :is(.sm-folder, .sm-others-row):not(:hover) { background: transparent; }
+:where(html:not(.omarchy)) .sm-tree :is(.sm-folder, .sm-others-row):hover { background: var(--pill); }
+:where(html:not(.omarchy)) .sm-tree .sm-item.open {
+  background: var(--glass-selected);
+  box-shadow: var(--glass-lift);
+}
+:where(html:not(.omarchy)) .sm-tree .sm-item.open::before,
+:where(html:not(.omarchy)) .sm-tree .sm-item.open + .sm-item::before { border-color: transparent; }
+:where(html:not(.omarchy)) .sm-item.open > .row.sm-sess:hover { background: transparent; }
+:where(html:not(.omarchy)) .sm-body .sess-resume:not(.done, :hover) {
+  background: var(--glass-control);
+  box-shadow: var(--glass-lift);
+}
+:where(html:not(.omarchy)) .sm-body :is(.sess-resume, .sess-talk-btn, .sess-export, .sm-label) { border-radius: 999px; }
+:where(html:not(.omarchy)) .sm-item > .sess-detail { padding-bottom: 16px; gap: 8px; }
+@supports not (container-type: inline-size) {
+  .sm-tree .sm-item > .row.sm-sess { min-width: 0; }
+  .sm-tree .sess-detail { overflow-wrap: anywhere; }
+}
+@container sm-tree (min-width: 761px) {
+  :where(html:not(.omarchy)) .sm-tree > .list { padding: 8px 12px; border-radius: 26px; }
+  :where(html:not(.omarchy)) .sm-tree :is(.sm-item, .sm-folder, .sm-others-row, .sm-sess) { border-radius: 16px; }
+  :where(html:not(.omarchy)) .sm-item > .row.sm-sess { min-height: 72px; }
+  :where(html:not(.omarchy)) .sm-item > .sm-sess .name { font-size: 15px; }
+  :where(html:not(.omarchy)) .sm-item > .sm-sess .sub { margin-top: 4px; font-size: 12.5px; }
+  :where(html:not(.omarchy)) .sm-item :is(.sess-resume, .sm-slot-resume) { height: 32px; }
+  :where(html:not(.omarchy)) .sm-item > .sess-detail { font-size: 12.5px; }
+  :where(html:not(.omarchy)) .sm-item > .sess-detail .k { flex-basis: 108px; }
+}
+
+/* The sheet's scroll owner stays .ebody for turn navigation. */
+:where(html:not(.omarchy)) .sess-sheet .sess-nav { border-radius: 50%; }
+:where(html:not(.omarchy)) .sess-sheet .sess-nav:not(:hover, :disabled) {
+  background: var(--glass-control);
+  box-shadow: var(--glass-lift);
+}
+:where(html:not(.omarchy)) .sess-sheet .sess-ask { margin-inline-start: auto; width: fit-content; max-width: 92%; }
+:where(html:not(.omarchy)) .sess-sheet .sess-ask .cx-h { justify-content: flex-end; }
+:where(html:not(.omarchy)) .sess-sheet .sess-talk :is(.sess-ask, .sess-final) .cx-t {
+  border-radius: 18px;
+  font-size: 14px;
+  padding: 11px 15px;
+}
+:where(html:not(.omarchy)) .sess-sheet .sess-talk .sess-final .cx-t {
+  background: transparent;
+  border-color: transparent;
+  padding-inline: 0;
+}
+:where(html:not(.omarchy)) .sess-sheet .sess-steps > summary {
+  border-radius: 12px;
+  height: 30px;
+  padding-inline: 12px;
+  color: var(--fg-2);
+}
+:where(html:not(.omarchy)) .sess-sheet .sess-steps > summary:not(:hover) { background: var(--glass-control); }
+@media (min-width: 761px) {
+  :where(html:not(.omarchy)) .sess-sheet .sess-nav { width: 32px; height: 32px; }
+  :where(html:not(.omarchy)) .sess-sheet .sess-ask { max-width: 82%; }
+  :where(html:not(.omarchy)) .sess-sheet .sess-talk > .cx-part { margin-bottom: 14px; }
+}
+
+/* The artifact itself opens in its own document. The library only has a
+   file or pin icon, the title and metadata, never the untrusted page. */
+:where(html:not(.omarchy)) .art-quick { gap: 8px; }
+:where(html:not(.omarchy)) .art-quick .art-qbtn,
+:where(html:not(.omarchy)) .art-folders .art-fchip {
+  border-radius: 999px;
+  min-height: 32px;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+:where(html:not(.omarchy)) .art-quick .art-qbtn:not(:hover),
+:where(html:not(.omarchy)) .art-folders .art-fchip:not(.on, :hover) {
+  background: var(--glass-control);
+  border-color: var(--glass-edge);
+  box-shadow: var(--glass-lift);
+}
+:where(html:not(.omarchy)) .art-filters .art-segs { max-width: 100%; overflow-x: auto; }
+:where(html:not(.omarchy)) .art-folders { min-width: 0; }
+:where(html:not(.omarchy)) .art-dialog { border-radius: 20px; }
+:where(html:not(.omarchy)) .art-dialog :is(.art-qbtn, .art-din, .art-tpl, .art-srow),
+:where(html:not(.omarchy)) .art-empty .art-ask { border-radius: 12px; }
+:where(html:not(.omarchy)) .art-head,
+:where(html:not(.omarchy)) .art-quick,
+:where(html:not(.omarchy)) .art-filters { margin-bottom: 8px; }
+@media (min-width: 961px) {
+  :where(html:not(.omarchy)) #view-artifacts:not([hidden]) {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-content: start;
+    column-gap: 12px;
+  }
+  :where(html:not(.omarchy)) #view-artifacts > * { grid-column: 1 / -1; }
+  :where(html:not(.omarchy)) #view-artifacts > .art-head { grid-column: 1; }
+  :where(html:not(.omarchy)) #view-artifacts > .art-head:not([hidden]) + .art-quick { grid-column: 2; justify-content: flex-end; }
+  :where(html:not(.omarchy)) .art-quick .art-qbtn { min-height: 36px; padding-inline: 15px; }
+}
+@media (min-width: 640px) {
+  :where(html:not(.omarchy)) .art-list:not(:empty) {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+    gap: 18px;
+    overflow: visible;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+  .art-list > :not(.art-row) { grid-column: 1 / -1; }
+  :where(html:not(.omarchy)) .art-list > .row.art-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto 1fr auto;
+    gap: 10px;
+    padding: 14px;
+    border-radius: 24px;
+    border: 1px solid var(--glass-edge);
+    background: var(--glass-card);
+    box-shadow: var(--glass-shadow);
+  }
+  :where(html:not(.omarchy)) .art-row > .art-ic {
+    grid-column: 1 / -1;
+    align-items: center;
+    justify-content: center;
+    height: 88px;
+    border-radius: 16px;
+    background: var(--glass-control);
+  }
+  :where(html:not(.omarchy)) .art-row.pinned > .art-ic { background: var(--accent-soft); }
+  :where(html:not(.omarchy)) .art-row > .art-ic svg { width: 32px; height: 32px; }
+  :where(html:not(.omarchy)) .art-row > .who { align-self: start; }
+  :where(html:not(.omarchy)) .art-row .name { font-size: 15px; }
+  :where(html:not(.omarchy)) .art-row .sub { white-space: normal; overflow-wrap: anywhere; margin-top: 6px; font-size: 12px; }
+  :where(html:not(.omarchy)) .art-row > .art-more { grid-area: 2 / 2; justify-self: end; align-self: start; }
+  :where(html:not(.omarchy)) .art-row > .art-tag { grid-area: 3 / 1; justify-self: start; max-width: 100%; border-radius: 999px; }
+  :where(html:not(.omarchy)) .art-row > .art-size { grid-area: 3 / 2; text-align: end; }
+}
+@media (min-width: 640px) and (hover: hover) and (pointer: fine) {
+  :where(html:not(.omarchy)) .art-list > .row.art-row:hover { background: var(--glass-selected); }
+}

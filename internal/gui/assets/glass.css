@@ -1,0 +1,235 @@
+/* Scrolling rows share a translucent sheet
+   instead of each running a separate backdrop filter. Keep --card opaque:
+   sticky headers, floating menus and drag ghosts use it to cover other text. */
+:root {
+  --glass-card: var(--card);
+  --glass-control: var(--pill);
+  --glass-selected: var(--card);
+  --glass-edge: var(--line);
+  --glass-shadow: inset 0 0 0 1px var(--line);
+  --glass-lift: var(--seg-edge);
+  --glass-blur: none;
+  --glass-action: var(--accent);
+  --glass-title: var(--fg);
+  --glass-side: var(--bg);
+  --glass-switch: var(--mark);
+}
+:root:not(.omarchy):not([data-contrast]) {
+  --glass-card: rgba(255, 255, 255, .68);
+  --glass-control: rgba(255, 255, 255, .58);
+  --glass-selected: rgba(255, 255, 255, .87);
+  --glass-side: rgba(249, 252, 255, .44);
+  --glass-edge: rgba(255, 255, 255, .8);
+  --glass-depth: rgba(18, 43, 87, .08);
+  --glass-title: #131e36;
+  --glass-switch: #16bd74;
+  --glass-shadow: inset 0 0 0 1px var(--glass-edge), 0 5px 18px var(--glass-depth);
+  --glass-lift: inset 0 0 0 1px var(--glass-edge), 0 2px 7px var(--glass-depth);
+  --glass-blur: blur(20px) saturate(135%);
+  --glass-rail: rgba(234, 248, 255, .33);
+  --glass-lens: rgba(55, 161, 252, .34);
+  --glass-ink: #314c68;
+  --glass-pick: #063879;
+}
+:root:not(.omarchy):not([data-custom-accent], [data-contrast]) { --glass-action: #0966e9; }
+:root[data-theme="dark"], :root:not([data-theme]) {
+  --glass-night-rail: rgba(11, 28, 55, .39);
+  --glass-night-lens: rgba(83, 162, 250, .49);
+}
+:root[data-theme="dark"]:not(.omarchy, [data-contrast]) {
+  --glass-rail: var(--glass-night-rail);
+  --glass-lens: var(--glass-night-lens);
+  --glass-ink: #d5e8ff;
+  --glass-pick: #fff;
+  --glass-card: rgba(23, 37, 59, .79);
+  --glass-control: rgba(69, 94, 128, .48);
+  --glass-selected: rgba(55, 83, 117, .88);
+  --glass-side: rgba(15, 33, 60, .54);
+  --glass-edge: rgba(209, 233, 255, .23);
+  --glass-depth: rgba(4, 11, 32, .19);
+  --glass-title: #f4f9ff;
+  --glass-action: var(--accent);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]):not(.omarchy, [data-contrast]) {
+    --glass-rail: var(--glass-night-rail);
+    --glass-lens: var(--glass-night-lens);
+    --glass-ink: #d5e8ff;
+    --glass-pick: #fff;
+    --glass-card: rgba(23, 37, 59, .79);
+    --glass-control: rgba(69, 94, 128, .48);
+    --glass-selected: rgba(55, 83, 117, .88);
+    --glass-side: rgba(15, 33, 60, .54);
+    --glass-edge: rgba(209, 233, 255, .23);
+    --glass-depth: rgba(4, 11, 32, .19);
+    --glass-title: #f4f9ff;
+    --glass-action: var(--accent);
+  }
+}
+html[data-custom-accent] body {
+  --glass-action: var(--accent);
+  --glass-card: var(--card);
+  --glass-control: var(--pill);
+  --glass-selected: var(--mark-fill, var(--card));
+  --glass-title: var(--fg);
+  --glass-switch: var(--mark);
+}
+html[data-custom-accent]:not([data-picture]) body.side-nav .sidebar { background: var(--bg); }
+:root[data-picture] body.window {
+  --glass-side: transparent;
+  --glass-title: var(--fg);
+  --glass-card: var(--card);
+  --glass-control: var(--pill);
+}
+/* Let the system do the blur once. Keep a stronger surface under
+   floating editors and small text than under the canvas itself. */
+:where(html:not(.omarchy, [data-picture], [data-contrast], [data-custom-accent])) body:where(.window.mac:not(.web)) {
+  --glass-card: rgba(var(--mist-rgb, 255, 255, 255), .32);
+  --glass-side: rgba(var(--mist-rgb, 255, 255, 255), .15);
+  --glass-control: rgba(var(--mist-rgb, 255, 255, 255), .40);
+  --glass-selected: rgba(var(--mist-rgb, 255, 255, 255), .54);
+  --glass-edge: rgba(255, 255, 255, .45);
+  --glass-shadow: inset 0 0 0 .75px var(--glass-edge), inset 0 1px 0 rgba(255, 255, 255, .17), 0 5px 16px var(--glass-depth);
+  --glass-lift: inset 0 0 0 .75px var(--glass-edge), 0 2px 5px var(--glass-depth);
+  --ctl-fg: var(--mist-ink, #303844);
+  --glass-rail: var(--mist-rail, rgba(250, 252, 255, .42));
+  --canvas-glass: rgba(var(--mist-rgb, 255, 255, 255), .13);
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
+  html:root body {
+    --glass-card: var(--card);
+    --glass-control: var(--pill);
+    --glass-selected: var(--card);
+    --glass-edge: var(--line);
+    --glass-side: var(--bg);
+    --canvas-glass: var(--card);
+    --ctl-fg: var(--fg);
+    --glass-shadow: inset 0 0 0 1px var(--line);
+    --glass-lift: var(--seg-edge);
+    --glass-blur: none;
+    --glass-title: var(--fg);
+    --glass-action: var(--accent);
+    --glass-switch: var(--mark);
+  }
+}
+
+/* AppKit blurs the actual windows behind the main WebView. Keep --ground
+   opaque for sticky headers and leave explicit wallpaper choices alone. */
+:root:not(.omarchy, [data-picture], [data-contrast]) body.window.mac:not(.web) {
+  background-color: var(--window-veil, rgba(244, 244, 246, .12));
+}
+:root[data-theme="dark"] { --window-veil: rgba(26, 26, 30, .64); --mist-rgb: 28, 32, 40; --mist-ink: #f8f9ff; --mist-rail: rgba(11, 19, 33, .58); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --window-veil: rgba(26, 26, 30, .64); --mist-rgb: 28, 32, 40; --mist-ink: #f8f9ff; --mist-rail: rgba(11, 19, 33, .58); }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
+  :root:not(.omarchy, [data-picture], [data-contrast]) body.window.mac:not(.web) {
+    background-color: var(--bg);
+  }
+}
+:where(html:not(.omarchy, [data-picture])) :is(.list, .guide) {
+  border-color: var(--glass-edge);
+  border-radius: 20px;
+  background-color: var(--glass-card);
+  box-shadow: var(--glass-shadow);
+}
+:where(html:not(.omarchy)) .modal .dialog { border-radius: 24px; }
+:where(html:not(.omarchy)) .pop { border-radius: 18px; }
+:where(html:not(.omarchy)) :is(.sess-filter:not(:focus), .field:not(:hover, .open, :focus), .chip:not(.on, :hover)) {
+  background-color: var(--glass-control);
+  border-color: var(--glass-edge);
+  box-shadow: var(--glass-lift);
+}
+:where(html:not(.omarchy)) :is(.field, .sess-filter, .text.primary, .seg, .opt, .ptabs button, .ptabs > .thumb) { border-radius: 99px; }
+:where(html:not(.omarchy)) .segs { border-radius: 14px; }
+:where(html:not(.omarchy)) :is(.seg, .segs) > .thumb { border-radius: 12px; }
+/* The narrow window has two sliding strips. Keep slide() in charge of the
+   moving element, including the height and offset of a pick on a new row.
+   Inset reflections leave fitTop's measured widths and hit areas alone. */
+:where(html:not(.omarchy, [data-custom-accent], [data-contrast], [data-picture])) :is(.top .seg, .segs.lib-tabs, .segs:where(#usageTab)) {
+  background: var(--glass-rail);
+  border-radius: 16px;
+  box-shadow: inset 0 0 0 1px var(--glass-edge), inset 0 -1px 3px rgba(50, 114, 170, .1),
+    0 2px 6px rgba(30, 74, 135, .09);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+}
+:where(html:not(.omarchy, [data-custom-accent], [data-contrast], [data-picture])) :is(.top .seg, .segs.lib-tabs, .segs:where(#usageTab)) > .thumb {
+  background: linear-gradient(165deg, rgba(255, 255, 255, .49), transparent 46%),
+    radial-gradient(ellipse 75% 55% at 68% 110%, rgba(127, 249, 255, .52), transparent),
+    var(--glass-lens);
+  border-radius: 99px;
+  -webkit-backdrop-filter: saturate(180%) blur(8px);
+  backdrop-filter: saturate(180%) blur(8px);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, .94), inset 0 -1px 1px rgba(255, 255, 255, .72),
+    inset 0 0 0 1px rgba(255, 255, 255, .38), inset 0 -3px 5px rgba(22, 100, 214, .21),
+    0 0 0 .5px rgba(38, 108, 185, .26), 0 2px 4px rgba(17, 70, 139, .2);
+}
+:where(html:not(.omarchy, [data-custom-accent], [data-contrast], [data-picture])) :is(.top .seg, .segs.lib-tabs, .segs:where(#usageTab)) > button:not(.on, :hover, :disabled) { color: var(--glass-ink); }
+:where(html:not(.omarchy, [data-custom-accent], [data-contrast], [data-picture])) :is(.top .seg, .segs.lib-tabs, .segs:where(#usageTab)) > button.on { color: var(--glass-pick); }
+@media (max-width: 720px) {
+  /* Leave room for the last tab before wrapping at compact desktop widths. */
+  :where(html:not(.omarchy)) body.window:not(.web) .lib-tabs .opt { padding-inline: 8px; }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
+  body.window :is(.top .seg, .segs.lib-tabs, .segs:where(#usageTab)) {
+    --glass-rail: var(--pill);
+    --glass-ink: var(--ctl-fg);
+    --glass-pick: var(--mark);
+  }
+  body.window :is(.top .seg, .segs.lib-tabs, .segs:where(#usageTab)) > .thumb {
+    background: var(--mark-fill, var(--seg-thumb));
+    box-shadow: var(--seg-edge);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+@media (max-width: 760px), (pointer: coarse) and (max-width: 1024px) and (max-height: 500px) {
+  body.web .top #nav { box-shadow: none; }
+  body.web .top #nav button { --glass-ink: var(--muted); --glass-pick: var(--mark); }
+}
+:where(html:not(.omarchy)) .text.primary:not(.danger, :hover, :disabled) { background-color: var(--glass-action); }
+:where(html:not(.omarchy)) .lib-switch.on:not(:disabled) { background-color: var(--glass-switch); }
+:where(html:not(.omarchy)) body.panel .ptabs { background: var(--glass-control); border-radius: 18px; box-shadow: var(--glass-lift); }
+:where(html:not(.omarchy)) body.panel .ptabs button.on { color: var(--mark); }
+:where(html:not(.omarchy)) body.panel .field:not(.open) { border-radius: 15px; }
+
+/* Give the sidebar a floating outline without moving the native title bar,
+   its traffic lights, the resize handle or the scroll hit areas. */
+:where(html:not(.omarchy, [data-picture], [data-custom-accent])) body.side-nav .sidebar { background: transparent; border-right-color: transparent; }
+:where(html:not(.omarchy, [data-picture], [data-custom-accent])) body.side-nav .sidebar::before {
+  content: ""; position: absolute; pointer-events: none; z-index: -1;
+  inset: 4px; border-radius: 22px; background: var(--glass-side);
+  box-shadow: var(--glass-shadow);
+}
+:where(html:not(.omarchy)) .side-foot { border-color: var(--glass-edge); }
+:where(html:not(.omarchy)) body.side-nav :is(#nav button[data-view], #prefs, #nav > .nav-top-hl) { border-radius: 22px; }
+:where(html:not(.omarchy, [data-picture], [data-custom-accent])) body.side-nav :is(#nav:not(.hl-on) button[data-view].on, #prefs.on, #nav > .nav-top-hl) {
+  background: var(--glass-selected); box-shadow: var(--glass-lift); border-radius: 22px;
+}
+html:not(.omarchy, [data-picture], [data-custom-accent]) body.side-nav #nav button.on .nav-ic { color: var(--glass-action); }
+:where(html:not(.omarchy)) body.side-nav .crumb > b { color: var(--glass-title); }
+:where(html:not(.omarchy)) body.side-nav .top:not(.tight) .actions {
+  background: var(--glass-control); border-radius: 22px;
+  box-shadow: var(--glass-lift); align-items: center;
+}
+:where(html:not(.omarchy)) .window .profiles:not(.open) {
+  margin-top: 12px; padding: 10px 14px; border-radius: 24px;
+  background: var(--glass-side); box-shadow: var(--glass-shadow);
+}
+
+/* Keep the existing compact header and row geometry on short windows.
+   Agent icons have drag handles and their own alignment with the first line. */
+@media (min-width: 1000px) and (min-height: 720px) {
+  body.side-nav .top { height: 64px; }
+  body.side-nav .side-top { height: 64px; }
+  body.side-nav .crumb > b { font-size: 22px; }
+  body.side-nav .side-top .brand { font-size: 17px; }
+  body.side-nav :is(#nav button[data-view], #prefs) { height: 36px; font-size: 14px; }
+  body.side-nav .top:not(.tight) .actions { padding: 4px 7px; gap: 5px; }
+  body.side-nav .top:not(.tight) .sess-filter { height: 34px; padding-inline: 14px; }
+  body.window #agents > .row.agent { padding-block: 10px; min-height: 64px; }
+  body.window #agents > .row.agent .name { font-size: 15px; }
+  body.window #agents > .row.agent .fields > .field { min-height: 32px; }
+  body.window .profiles:not(.open) { min-height: 54px; }
+}

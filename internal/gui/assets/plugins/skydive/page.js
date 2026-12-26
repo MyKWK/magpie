@@ -321,6 +321,7 @@ window.skydivePage = (() => {
     // a text being written isn't taken away; it draws once it is left
     if (box.contains(document.activeElement) && document.activeElement.tagName === "TEXTAREA" && !again) return;
     if (!now.available) {
+      box.classList.remove("sky-split");
       box.replaceChildren(el("p", "usage-note", t("This window needs magpie's Mac app")));
       drawn = "";
       return;
@@ -344,6 +345,7 @@ window.skydivePage = (() => {
     parts.push(el("p", "usage-note", !now.prefs?.by ? t("With masking on, what you type is masked. The screen and your voice aren't.")
       : now.readsPictures ? t("With masking on, private text is masked in what you type and in the pictures of the screen. Your voice isn't.")
         : t("With masking on, what you type is masked. The pictures of the screen and your voice aren't.")));
+    box.classList.toggle("sky-split", now.on && missing().length > 0 && !stale());
     box.replaceChildren(...parts);
     if (had != null) [...box.querySelectorAll("[data-at], [data-seg]")].find((x) => (x.dataset.at || x.dataset.seg) === had)?.focus({ preventScroll: true });
   }

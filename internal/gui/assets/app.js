@@ -5314,21 +5314,7 @@ function effortSeg(a, f) {
       effortSaid(a, f, o);
     }).catch((e) => { statusErr(e); renderAgents(); });
   };
-  const stopAt = (x) => {
-    const r = rail.getBoundingClientRect();
-    return Math.round(Math.max(0, Math.min(1, (x - r.left) / r.width)) * last);
-  };
-  track.onpointerdown = (ev) => {
-    track.setPointerCapture(ev.pointerId);
-    track.classList.add("drag");
-    show(stopAt(ev.clientX));
-  };
-  track.onpointermove = (ev) => { if (track.classList.contains("drag")) show(stopAt(ev.clientX)); };
-  track.onpointerup = track.onpointercancel = () => {
-    if (!track.classList.contains("drag")) return;
-    track.classList.remove("drag");
-    commit();
-  };
+  bindStops(track, rail, options.length - 1, show, commit);
   track.onkeydown = (ev) => {
     const to = { ArrowLeft: at - 1, ArrowDown: at - 1, ArrowRight: at + 1, ArrowUp: at + 1, Home: 0, End: options.length - 1 }[ev.key];
     if (to === undefined) return;
@@ -19522,7 +19508,11 @@ function applyPrefs(s, rate) {
   // an accent, picture or contrast of the user's own (appearance.go), when not the one drawn;
   // lookKey's "accent,stampcontrast", an unset one "" as an array joins it
   const look = [s.accent, s.wallpaperOff ? "" : s.wallpaper] + [s.contrast];
-  if (look !== (applyPrefs.look ??= window.bootPrefs?.look ?? ",")) applyPrefs.look = look, import("./appearance.js").then(() => lookPaint(), () => {});
+  if (look !== (applyPrefs.look ??= window.bootPrefs?.look ?? ",")) {
+    applyPrefs.look = look;
+    window.glassLook?.(look);
+    import("./appearance.js").then(() => lookPaint(), () => {});
+  }
   applyPrefs.ready = true;
   // a browser tab's title names this magpie (Settings' Name, else
   // MAGPIE_NAME; starballl on X), as boot.js did for the first paint; the
@@ -19777,6 +19767,8 @@ function setSetTab(tab, remember) {
   if (view === "settings" && tab === "privacy" && !setQuery) loadSessionReads();
   if (view === "settings" && tab === "about" && !setQuery) modDraw("loadRam", () => import("./ramuse.js"), () => loadRam());
   $("#setTabs").setAttribute("aria-label", t("Settings"));
+  // Measure after the settings rows are back, or layout clamps scrollTop.
+  queueMicrotask(() => slide($("#setTabs"), "settings"));
   $("#setQ").setAttribute("aria-label", t("Find a setting"));
   if (view === "settings") syncURL();
   if (setQuery) findSettings();

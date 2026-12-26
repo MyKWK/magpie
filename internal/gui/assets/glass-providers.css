@@ -1,0 +1,114 @@
+/* addfloat.js measures the pinned head for the selection bar's offset. */
+:where(html:not(.omarchy)) #pvHead .pv-q { margin-right: auto; }
+:where(html:not(.omarchy)) #pvHead .pv-add { --glass-action: var(--accent); }
+:where(html:not(.omarchy)) #pvHead > :is(.pv-q, .text),
+:where(html:not(.omarchy)) #addSheet :is(.pv-back, .add-tools > *) { border-radius: 999px; }
+:where(html:not(.omarchy)) #pvHead > :is(.pv-q, .rt-mask),
+:where(html:not(.omarchy)) #addSheet :is(.pv-back, .add-tools > :not(.custom)) {
+  background: var(--glass-control); box-shadow: var(--glass-lift);
+}
+:where(html:not(.omarchy)) #pvHead .rt-mask[aria-pressed="true"] { color: var(--accent); background: var(--glass-selected); }
+:where(html:not(.omarchy)) #addSheet .add-tools .custom { background: var(--accent); color: var(--accent-fg); }
+:where(html:not(.omarchy)) #addSheet .add-tools .custom:hover { filter: brightness(1.08); }
+:where(html:not(.omarchy)) #addSheet .add-tools .custom.on { background: var(--accent-soft); color: var(--accent); }
+:where(html:not(.omarchy)) #view-providers .pv-sel {
+  background: var(--glass-card); border-color: var(--glass-edge); border-radius: 16px;
+  box-shadow: var(--glass-shadow);
+}
+@media (min-width: 1024px) {
+  :where(html:not(.omarchy)) #pvHead > :is(.pv-q, .text),
+  :where(html:not(.omarchy)) #addSheet :is(.pv-back, .add-tools > *) { height: 36px; padding-inline: 14px; font-size: 13px; }
+  :where(html:not(.omarchy)) #view-providers .pv-head { gap: 12px; }
+  :where(html:not(.omarchy)) #view-providers .pv-q { flex-basis: 254px; }
+  :where(html:not(.omarchy)) #addSheet > .row-head { height: auto; padding: 0; }
+  :where(html:not(.omarchy)) #addSheet > .row-head > .grow { flex: none; }
+  :where(html:not(.omarchy)) #addSheet .add-tools { flex: 1; gap: 12px; }
+  :where(html:not(.omarchy)) #addSheet .add-tools > .find { margin-right: auto; }
+}
+
+/* Accounts and keys share the same order, including across groups. The
+   logo is also the drag handle; its inner icon keeps its text alignment. */
+:where(html:not(.omarchy)) #view-providers.pv-lifting .list { box-shadow: none; }
+:where(html:not(.omarchy)) #view-providers .provider:is(.selected, .pv-pick.picked) { background: var(--glass-selected); }
+:where(html:not(.omarchy)) #view-providers .provider > .uses > .use:not(.add, .open, :hover) {
+  background: var(--glass-control); box-shadow: var(--glass-lift);
+}
+:where(html:not(.omarchy)) #view-providers .provider .key:not(.free, .none) { color: var(--fg-2); }
+:where(html:not(.omarchy)) #view-providers .off-head .fold { color: var(--fg-2); }
+:where(html:not(.omarchy)) #view-providers #offHead {
+  height: 44px; padding-inline: 12px; border-radius: 18px; background: var(--glass-card); box-shadow: var(--glass-shadow);
+}
+@media (min-width: 800px) {
+  :where(html:not(.omarchy)) #view-providers .row.provider { min-height: 66px; padding: 13px 18px; gap: 16px; }
+  :where(html:not(.omarchy)) #view-providers .provider > .who > .name { font-size: 15px; font-weight: calc(600 + var(--ui-shift, 0)); }
+  :where(html:not(.omarchy)) #view-providers .provider > .who > .sub { margin-top: 3px; font-size: 12px; }
+  :where(html:not(.omarchy)) #view-providers .provider > .uses { gap: 7px; }
+  :where(html:not(.omarchy)) #view-providers .provider > :is(.pv-handle:not(:focus, :hover, .open), .ic) {
+    border-radius: 8px; background: var(--glass-control); box-shadow: 0 0 0 3px var(--glass-control), var(--glass-lift);
+  }
+}
+@media (min-width: 1100px) {
+  :where(html:not(.omarchy)) #view-providers .provider > .key { width: 164px; font-size: 12px; }
+}
+
+/* Each section is a heading and a sibling grid; join their edges while
+   leaving the partner spotlight and inline sign-in panel in normal flow. */
+:where(html:not(.omarchy)) #addSheet .tiles { --tile-inset: 14px; }
+:where(html:not(.omarchy)) #addSheet .tiles > :is(.kind, .kind-row, .grid) { background: var(--glass-card); }
+:where(html:not(.omarchy)) #addSheet .tiles > :is(.kind, .kind-row) {
+  margin-top: 16px; padding: 13px var(--tile-inset) 9px; border-radius: 20px 20px 0 0;
+  box-shadow: inset 0 1px var(--glass-edge);
+}
+:where(html:not(.omarchy)) #addSheet .kind-row .kind { padding: 0; }
+:where(html:not(.omarchy)) #addSheet .kind.shine > i { inset: -3px 0 -3px calc(-1 * var(--tile-inset)); }
+:where(html:not(.omarchy)) #addSheet .kind b { font-size: 15px; }
+:where(html:not(.omarchy)) #addSheet .kind span { color: var(--muted); }
+:where(html:not(.omarchy) #addSheet) .tiles .grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, max(190px, 30%)), 1fr));
+  gap: 8px; padding: 0 12px 12px; border-radius: 0 0 20px 20px;
+}
+:where(html:not(.omarchy)) #addSheet .tile:not(.removed) { background: var(--glass-control); box-shadow: var(--glass-lift); border-radius: 12px; }
+:where(html:not(.omarchy)) #addSheet .tile:not(.two, .removed) { min-height: 40px; }
+:where(html:not(.omarchy)) #addSheet .tile.on { background: var(--glass-selected); }
+:where(html:not(.omarchy)) #addSheet .tile .n { font-weight: calc(500 + var(--ui-shift, 0)); }
+@media (min-width: 1024px) {
+  :where(html:not(.omarchy)) #addSheet .tiles { --tile-inset: 20px; }
+  :where(html:not(.omarchy)) #addSheet .tiles > :is(.kind, .kind-row) { padding-block: 18px 13px; }
+  :where(html:not(.omarchy)) #addSheet .grid { padding: 0 18px 18px; gap: 12px; }
+  :where(html:not(.omarchy)) #addSheet .tile:not(.two, .removed) { min-height: 54px; padding-inline: 14px; border-radius: 16px; gap: 12px; }
+  :where(html:not(.omarchy)) #addSheet .tile:not(.two) .ic { width: 26px; height: 26px; }
+  :where(html:not(.omarchy)) #addSheet .tile:not(.two) .n { font-size: 14px; }
+  /* A translated warning can be wider than the name beside it. */
+  :where(html:not(.omarchy)) #addSheet .nm { flex-wrap: wrap; row-gap: 2px; }
+}
+@media (hover: hover) and (pointer: fine) {
+  :where(html:not(.omarchy)) #pvHead .rt-mask:hover,
+  :where(html:not(.omarchy)) #addSheet :is(.tile:not(.removed), .pv-back, .add-tools > button:not(.custom)):hover {
+    background: var(--glass-selected); color: var(--fg);
+  }
+}
+
+/* The editor's account box and Advanced stay in its shared label grid.
+   Keep the nested key scroller flush against its one-pixel border. */
+:where(html:not(.omarchy)) .editor.roomy:not(.wall-folder, .lib-editor) {
+  background-color: var(--glass-card);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+}
+:where(html:not(.omarchy)) .editor.roomy:not(.wall-folder, .lib-editor) > :is(.ehead, .bar) { background: var(--glass-control); }
+:where(html:not(.omarchy)) .editor.roomy:not(.wall-folder, .lib-editor) .ehead b { font-size: 15px; }
+:where(html:not(.omarchy)) .editor.roomy .accts {
+  border-radius: 15px; border-color: var(--line); background: var(--glass-card); box-shadow: var(--glass-shadow);
+}
+:where(html:not(.omarchy)) .editor.roomy .accts .keys-tools { background: var(--glass-control); }
+:where(html:not(.omarchy)) .editor.roomy .acc.in-use .dot { background: var(--accent); color: var(--accent-fg); }
+:where(html:not(.omarchy)) .editor.roomy .mchip:not(.on, :hover) { background: var(--glass-control); }
+:where(html:not(.omarchy)) .editor.roomy .more > summary { color: var(--accent); font-weight: calc(500 + var(--ui-shift, 0)); }
+:where(html:not(.omarchy)) .editor.roomy .more .inner > .adv-head { color: var(--fg); font-size: 12px; }
+:where(html:not(.omarchy)) .editor.roomy:not(.wall-folder, .lib-editor) .bar .text { border-radius: 999px; }
+:where(html:not(.omarchy)) .editor.roomy:not(.wall-folder, .lib-editor) .bar .ends .text:not(.primary, :hover) {
+  background: var(--glass-control); box-shadow: var(--glass-lift);
+}
+@media (min-width: 1024px) {
+  :where(html:not(.omarchy)) .editor.roomy:not(.wall-folder, .lib-editor) .bar .ends .text { min-height: 32px; padding-inline: 16px; }
+}

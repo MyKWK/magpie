@@ -9671,9 +9671,9 @@ function routingPage(part) {
   // a group's editor, its draft being the group as it is now. The group's own
   // card opens it, and so does a group that is a member of another, from
   // its row's reasoning menu: its own levels are set on its own card.
-  const openGroupEditor = async (g) => {
+  const openGroupEditor = async (g, pane = "") => {
     if (groupDirty() && !(await confirmDiscard())) return false;
-    gEdit = { id: g.id, draft: editDraftOf(g) };
+    gEdit = { id: g.id, draft: editDraftOf(g), pane };
     unfoldFor(g);
     renderGroups();
     return true;
@@ -10871,6 +10871,7 @@ function routingPage(part) {
     gList.classList.toggle("rt-noplans", gPlansHid);
     const was = filterOnly ? null : slotsOf();
     replaceKeeping(gList, rows);
+    gList.classList.toggle("rt-workflow", rows.some((row) => row.dataset?.workflow));
     logoCell(all);
     gStuck();
     if (!filterOnly) { morphSlots(was); renderPools(); }
@@ -14123,7 +14124,10 @@ function routingPage(part) {
     }
     if (g.firstToken > 0 && !manual) tags.append(el("span", "tag", t("Next after {n} without a first token", { n: took(g.firstToken * 1000) })));
     if (g.rules?.length) {
-      const r = el("span", "tag" + (manual ? " idle" : ""), t(g.rules.length === 1 ? "1 rule" : "{n} rules", { n: g.rules.length }));
+      const r = el("button", "tag rt-flow-entry" + (manual ? " idle" : ""), t(g.rules.length === 1 ? "1 rule" : "{n} rules", { n: g.rules.length }));
+      r.type = "button";
+      r.onclick = (e) => { e.stopPropagation(); openGroupEditor(g, "map"); };
+      r.setAttribute("aria-label", t("Rule canvas") + " · " + g.name);
       r.title = (manual ? t("The rules wait while you pick the model by hand.") + "\n" : "") + g.rules.map((x, i) => `${i + 1}. ${ruleLine(x, (u) => memberLabel(g, u))}`).join("\n");
       tags.append(r);
     }
@@ -14451,6 +14455,190 @@ function routingPage(part) {
     }
     return box;
   }
+  // A view of the open editor, never a second draft. The rule inspector
+  // exposes the original row (including its picker, validation and menu).
+  // A rule object stays selected across moves; indices are only for display.
+  function workflow(ed, head, editor, fields, list, classifier, adv, handle) {
+    const d = editor.draft;
+    const open = el("button", "rt-flow-open", t("Rule canvas"));
+    open.type = "button";
+    open.onkeydown = (e) => e.stopPropagation();
+    open.onclick = (e) => { e.stopPropagation(); show(editor.pane ? "" : "map"); };
+    head.append(open);
+
+    const tabs = el("div", "rt-flow-tabs");
+    const board = el("div", "rt-flow-board");
+    const hub = el("div", "rt-flow-source");
+    const paths = el("div", "rt-flow-paths");
+    const picker = el("div", "rt-flow-order");
+    const info = el("div", "rt-flow-info");
+    const title = el("b");
+    const detail = el("div", "rt-flow-detail");
+    const action = (label, go, cls = "") => {
+      const b = el("button", cls, label);
+      b.type = "button";
+      b.onclick = go;
+      return b;
+    };
+    const modes = [
+      ["map", t("Rule canvas")], ["members", t("Models")], ["advanced", t("Advanced")],
+    ];
+    const choices = modes.map(([id, text]) => action(text, () => show(id)));
+    tabs.append(...choices);
+    const captions = el("div", "rt-flow-caption");
+    captions.append(el("span", "", t("Incoming request")), el("span", "", t("Match conditions")), el("span", "", t("Use first")));
+    const guide = el("div", "rt-flow-guide");
+    board.append(guide, captions, hub, paths);
+    info.append(title, action(t("Rule canvas"), () => show("map"), "text"));
+    detail.append(info, picker);
+    head.after(tabs, board, detail);
+    const routeName = () => {
+      const which = withJS(GROUP_ROUTE_OPTS, d.routing).find(([id]) => id === (d.routing || ""));
+      return which ? t(which[1]) : d.routing;
+    };
+    const line = (a, b) => {
+      const n = el("span", "rt-flow-lines");
+      n.append(el("b", "", a), el("small", "", b));
+      return n;
+    };
+    const condition = (r) => ruleText(r) || t("Add a condition");
+    const model = (r) => r.use ? memberName(r.use) : t("Models");
+    const count = () => t(d.rules.length === 1 ? "1 rule" : "{n} rules", { n: d.rules.length });
+    const number = (i) => String(i + 1).padStart(2, "0");
+    const label = (r) => r.pause ? t("pause") : r.intent || condition(r);
+    const pick = (r) => { show("detail", r); picker.children[d.rules.indexOf(r)]?.lastElementChild.focus({ preventScroll: true }); };
+
+    function overview() {
+      guide.textContent = fields.firstElementChild.textContent || t("Rules run from the top. The first match sets which model to try first.");
+      hub.replaceChildren(logo.cloneNode(true), line(d.name || t("New group"), count()));
+      const others = action("", () => show("advanced"), "rt-flow-path rt-flow-default");
+      others.append(line(t("All other requests"), t("No rule matched")), line(routeName(), t("Models") + " · " + d.members.length));
+      const nodes = d.rules.map((r, i) => {
+        const b = action("", () => pick(r), "rt-flow-path");
+        const heading = r.pause ? t("pause") : r.intent || (r.tokens ? t("Conversation length") : t("Rule {n}", { n: i + 1 }));
+        const description = r.intent && !r.pause && d.classifier
+          ? ruleText({ ...r, intent: "" }) || t("Intent told by") + " · " + memberName(d.classifier)
+          : condition(r);
+        const when = line(heading, description);
+        const use = line(model(r), r.more?.length ? r.more.map(memberName).join(t(", ")) : r.use ? memberNote(r.use, d) : "");
+        if (r.use) use.prepend(memberIcon(r.use));
+        when.prepend(el("i", "", number(i)));
+        b.append(when, use);
+        b.title = ruleLine(r, memberName);
+        if (r.pause) b.classList.add("pause");
+        return b;
+      });
+      // Equal-height tracks give each connector a stable end even when a
+      // model name is long. No layout reads during a drag or a theme switch.
+      const wires = document.createElementNS(NS, "svg");
+      wires.setAttribute("aria-hidden", "true");
+      wires.setAttribute("preserveAspectRatio", "none");
+      const n = nodes.length + 1;
+      wires.setAttribute("viewBox", "0 0 100 " + n * 100);
+      for (let j = 0; j < n; j++) {
+        const path = document.createElementNS(NS, "path");
+        const from = n * 50 + (j - (n - 1) / 2) * Math.min(18, 100 / n);
+        const to = j * 100 + 50;
+        path.setAttribute("d", `M0 ${from} C48 ${from} 52 ${to} 100 ${to}`);
+        wires.append(path);
+      }
+      nodes.push(others);
+      paths.replaceChildren(...nodes, wires);
+      for (const [j, b] of nodes.entries()) {
+        const highlight = (on) => wires.children[j].classList.toggle("lit", on);
+        b.onpointerenter = b.onfocus = () => highlight(true);
+        b.onpointerleave = b.onblur = () => highlight(false);
+      }
+      board.classList.toggle("manual", d.routing === "manual");
+    }
+
+    function inspect() {
+      const rows = d.rules.map((r, i) => {
+        const row = el("div", "rt-flow-choice");
+        const b = action("", () => {
+          editor.rule = r;
+          select();
+        }, "rt-flow-path");
+        b.append(line(label(r), model(r)));
+        b.title = ruleLine(r, memberName);
+        row.append(handle(i, row, picker), b);
+        return row;
+      });
+      picker.replaceChildren(...rows);
+      select();
+      // Stay on the chosen rule, including one added below the fold.
+      const active = picker.children[d.rules.indexOf(editor.rule)];
+      if (active && picker.isConnected) {
+        const box = active.getBoundingClientRect(), clip = picker.getBoundingClientRect();
+        if (box.bottom > clip.bottom) picker.scrollTop += box.bottom - clip.bottom + 3;
+        else if (box.top < clip.top) picker.scrollTop -= clip.top - box.top + 3;
+      }
+    }
+    function select() {
+      const i = d.rules.indexOf(editor.rule);
+      title.textContent = t("Rule order");
+      for (let j = 0; j < list.children.length; j++) {
+        list.children[j].classList.toggle("rt-flow-current", i === j);
+        picker.children[j].classList.toggle("on", i === j);
+        picker.children[j].lastElementChild.setAttribute("aria-pressed", String(i === j));
+      }
+    }
+    function show(pane, rule) {
+      if (pane === "detail") {
+        editor.rule = rule || (d.rules.includes(editor.rule) ? editor.rule : d.rules[0]);
+        if (!editor.rule) pane = "map";
+      }
+      editor.pane = pane;
+      if (ed.parentElement === gList) gList.classList.toggle("rt-workflow", !!pane);
+      open.textContent = pane ? t("All fields") : t("Rule canvas");
+      open.setAttribute("aria-pressed", String(!!pane));
+      if (pane) ed.dataset.workflow = pane;
+      else delete ed.dataset.workflow;
+      tabs.hidden = !pane;
+      board.hidden = pane !== "map";
+      detail.hidden = pane !== "detail";
+      choices.forEach((choice, j) => {
+        const on = modes[j][0] === (pane === "detail" ? "map" : pane);
+        choice.classList.toggle("on", on);
+        choice.setAttribute("aria-pressed", String(on));
+      });
+      if (pane) queueMicrotask(() => { if (tabs.isConnected) slide(tabs, "workflow"); });
+      if (pane === "advanced") adv.open = true;
+      if (pane === "map") overview();
+      if (pane === "detail") inspect();
+      else picker.replaceChildren();
+    }
+    // The label and field pairs stay in the editor's grid. Don't change
+    // their hidden flags: those still belong to the model and classifier.
+    for (const field of [fields, classifier]) {
+      field.classList.add("rt-flow-field");
+      field.previousElementSibling.classList.add("rt-flow-label");
+    }
+    fields.classList.add("rt-flow-rules");
+    // Inline model pickers and removals update a chip without rebuilding
+    // the rule. Keep the inspector's summary in sync with those too.
+    function update(rule) {
+      if (editor.pane !== "detail" || rule !== editor.rule) return;
+      const i = d.rules.indexOf(editor.rule);
+      const b = picker.children[i]?.lastElementChild;
+      if (b) {
+        b.replaceChildren(line(label(editor.rule), model(editor.rule)));
+        b.title = ruleLine(editor.rule, memberName);
+      }
+    }
+    list.addEventListener("input", () => update(editor.rule));
+    show(editor.pane || "");
+    return {
+      update,
+      refresh: (focused) => {
+        if (!editor.pane) return;
+        if (focused) show("detail", focused);
+        else if (editor.pane === "map" || editor.pane === "detail") show(editor.pane);
+      },
+      reveal: (pane, i) => { if (editor.pane) show(pane, d.rules[i]); },
+    };
+  }
+
   function groupEditor(g) {
     const d = gEdit.draft;
     // whoever opened it, a draft has what the editor and Add read: a group
@@ -15825,13 +16013,16 @@ function routingPage(part) {
       if (to < 0 || to >= d.rules.length || to === from) return;
       d.rules.splice(to, 0, d.rules.splice(from, 1)[0]);
       drawRules();
-      if (keep) rlist.querySelectorAll(keep)[to]?.focus({ preventScroll: true });
+      if (keep) {
+        const parent = keep === ".rt-rhandle" && gEdit.pane === "detail" ? ed.querySelector(".rt-flow-order") : rlist;
+        parent.querySelectorAll(keep)[to]?.focus({ preventScroll: true });
+      }
     };
     // ruleHandle is a rule's number, which is also its handle (monkeyin_92
     // on X): drag it to move the rule, or Alt+↑/↓ from the keyboard, as a
     // model's number does; Move up and down stay under ⋯. The grip shows
     // only on hover.
-    const ruleHandle = (i, row) => {
+    const ruleHandle = (i, row, order = rlist) => {
       const b = el("button", "i ag-handle rt-rhandle", String(i + 1));
       b.type = "button";
       b.dataset.at = i;
@@ -15846,8 +16037,8 @@ function routingPage(part) {
       b.onclick = (e) => { e.stopPropagation(); delete b.dataset.dragged; };
       b.onpointerdown = (e) => {
         if (groupArranging) return;
-        const rows = [...rlist.children].filter((r) => r.classList.contains("rt-rule"));
-        groupArranging = dragRows(e, b, row, rlist, rows, (to) => moveRule(i, to), () => {}, arranged);
+        const rows = [...order.children];
+        groupArranging = dragRows(e, b, row, order, rows, (to) => moveRule(i, to), () => {}, arranged);
       };
       return b;
     };
@@ -15869,6 +16060,7 @@ function routingPage(part) {
     const fitCondsSoon = () => { if (!condsSoon) condsSoon = requestAnimationFrame(fitConds); };
     const condsSeen = new ResizeObserver(fitCondsSoon);
     rlist.addEventListener("input", fitCondsSoon);
+    let flow;
     const drawRules = () => {
       drawCtx(); // the members' windows changed with them
       rlist.replaceChildren();
@@ -16434,6 +16626,7 @@ function routingPage(part) {
           const from = clockOf(r.time?.from), to = clockOf(r.time?.to);
           if (from && to && to < from) bits.push(t("runs past midnight, into the next day"));
           setText(hint, bits.join(" · "));
+          flow?.update(r);
         };
         warn();
         // what it does: send the turn there first, or keep the model out
@@ -16503,10 +16696,13 @@ function routingPage(part) {
             { name: "Remove rule", icon: CROSS, sep: true, run: () => { d.rules.splice(i, 1); drawRules(); } },
           ]);
         };
+        line.dataset.label = t("Match conditions");
+        then.dataset.label = r.pause ? t("pause") : t("Use first");
         row.append(ruleHandle(i, row), line, then, more, need);
         rlist.append(row);
         condsSeen.observe(line);
       });
+      flow?.refresh(focusCond?.r);
       fitConds();
       drawClassifier();
       focusCond = null;
@@ -16614,7 +16810,7 @@ function routingPage(part) {
       ciLabel.hidden = ciW.hidden = !on;
       isLabel.hidden = isW.hidden = !intents || !(clsOf(d).some(asksSO) || d.intentSure != null);
       if (!on) return;
-      clabel.textContent = t(auto && !intents ? "Decided by" : "Intent told by");
+      cls.dataset.label = clabel.textContent = t(auto && !intents ? "Decided by" : "Intent told by");
       // a model, or another group: its models are asked in turn, failing
       // over as any request to it does (never this group: it would ask
       // itself)
@@ -16789,6 +16985,7 @@ function routingPage(part) {
       advIn.append(el("label", "", t("Speed")), sw);
     }
     ed.append(adv);
+    flow = workflow(ed, h, gEdit, rw2, rlist, cw, adv, ruleHandle);
 
     const bar = el("div", "bar view-foot");
     if (g) {
@@ -16801,11 +16998,11 @@ function routingPage(part) {
     cancel.onclick = cancelGroup;
     const saveBtn = el("button", "text primary", t(g ? "Save" : "Add"));
     const save = () => {
-      if (addPattern(save) === null) return adv.open = true, pin.focus({ preventScroll: true }); // typed, not added: it is meant
+      if (addPattern(save) === null) return flow.reveal("advanced"), adv.open = true, pin.focus({ preventScroll: true }); // typed, not added: it is meant
       // a box under Advanced that doesn't read keeps its last good value: never saved as if it did
       const bad = [[firstErr, firstIn], [ctxErr, ctxIn], [cmpErr, cmpIn], [outErr, outIn], [sureErr, sureIn]].find(([e]) => e);
-      if (bad) { adv.open = true; bad[1].focus({ preventScroll: true }); return status(bad[0], "warn"); }
-      if (!d.members.length && !d.match.length) { addBtn.focus({ preventScroll: true }); return status(t("A group needs a model in it"), "warn"); }
+      if (bad) { flow.reveal("advanced"); adv.open = true; bad[1].focus({ preventScroll: true }); return status(bad[0], "warn"); }
+      if (!d.members.length && !d.match.length) { flow.reveal("members"); addBtn.focus({ preventScroll: true }); return status(t("A group needs a model in it"), "warn"); }
       d.rules.forEach((r) => { r.intent = (r.intent || "").trim(); });
       // hours: both times, or none and no days; days alone are all day
       const badTime = d.rules.findIndex((r) => {
@@ -16818,6 +17015,7 @@ function routingPage(part) {
         return from === to && !w.days?.length && !r.after;
       });
       if (badTime >= 0) {
+        flow.reveal("detail", badTime);
         const w = d.rules[badTime].time;
         return status(clockOf(w.from) && clockOf(w.from) === clockOf(w.to)
           ? t("Rule {n}: its hours are the whole day — pick days, or other hours", { n: badTime + 1 })
@@ -16834,10 +17032,10 @@ function routingPage(part) {
         return rest;
       });
       const badRe = cleanRules.findIndex((r) => (r.where || []).some((c) => { if (!TEXT_FIELDS.includes(c.field) || c.op !== "matches") return false; try { new RegExp(c.value); return false; } catch { return true; } }));
-      if (badRe >= 0) return status(t("Rule {n}: what it matches isn't a regular expression", { n: badRe + 1 }), "warn");
+      if (badRe >= 0) return flow.reveal("detail", badRe), status(t("Rule {n}: what it matches isn't a regular expression", { n: badRe + 1 }), "warn");
       // a folder is a whole path (provider.cleanFolder)
       const badDir = cleanRules.findIndex((r) => [...(r.folders || []), ...(r.exceptFolders || [])].some((f) => !/^(~$|~[\\/]|\/|\\\\|[A-Za-z]:([\\/]|$))/.test(f)));
-      if (badDir >= 0) return status(t("Rule {n}: a folder is a whole path, like ~/work or /Users/me/work", { n: badDir + 1 }), "warn");
+      if (badDir >= 0) return flow.reveal("detail", badDir), status(t("Rule {n}: a folder is a whole path, like ~/work or /Users/me/work", { n: badDir + 1 }), "warn");
       // a rule with nothing to match by: said under each such rule, with
       // the way out (its + or its ⋯'s Remove rule), and in the status line
       const bares = d.rules.filter(bareRule);
@@ -16855,9 +17053,9 @@ function routingPage(part) {
         drawRules();
         return status(t("Rule {n}: a token limit is a count above 0, as 500K, 100M or 2B", { n: unsaid + 1 }), "warn");
       }
-      if (d.rules.some((r) => r.intent) && !d.classifier) return status(t("Choose the model that tells which intent a message is"), "warn");
-      if (d.effort === "auto" && !d.classifier) return status(t("Choose the model that rates how hard a turn is"), "warn");
-      if (own && !d.levels.length) return status(t("Pick a level to offer, or leave them to its models"), "warn");
+      if (d.rules.some((r) => r.intent) && !d.classifier) return flow.reveal("map"), status(t("Choose the model that tells which intent a message is"), "warn");
+      if (d.effort === "auto" && !d.classifier) return flow.reveal("map"), status(t("Choose the model that rates how hard a turn is"), "warn");
+      if (own && !d.levels.length) return flow.reveal("advanced"), status(t("Pick a level to offer, or leave them to its models"), "warn");
       saveBtn.classList.add("busy");
       // refused, Add can be pressed again (busy, it takes no clicks)
       groupAction("save", { id: idOf(), from: g?.id, pinnedSince: pinnedSince(), sharedAt: gEdit?.sharedAt, name: d.name.trim() || idOf(), note: (d.note || "").trim(), listedAs: listedOf(), members: namedOf(d), placed: d.members, match: d.match, routing: d.routing, pick: d.pick || "", review: (d.members.length > 1 || d.match.length) && held(d.review, d) ? d.review : "", affinity: d.affinity, noReroute: d.affinity === "strict" && !!d.noReroute, sink: d.sink === "sink" && sinkable(d.routing), noSink: d.sink === "", waitFull: !!d.waitFull, firstToken: d.firstToken || 0, patience: d.patience || 0, rules: cleanRules, effort: d.effort, classifier: d.rules.some((r) => r.intent) || d.effort === "auto" ? d.classifier : "", classifierMore: d.rules.some((r) => r.intent) || d.effort === "auto" ? d.classifierMore || [] : [], intentSure: d.intentSure ?? null, classifyPrompt: (d.classifyPrompt || "").trim(), classifyImage: !!d.classifyImage, context: d.context || 0, compact: d.compact || 0, output: d.output || 0, levels: own ? d.levels : [], family: g?.family || "", fast: d.fast.filter((x) => held(x, d)), ultra: d.ultra.filter((x) => d.fast.includes(x) && held(x, d)), speed: d.speed, standard: d.standard.filter((x) => held(x, d) && !d.fast.includes(x)), off: d.off.filter((x) => held(x, d)), weights: Object.fromEntries(Object.entries(d.weights).filter(([x]) => held(x, d))), caps: Object.fromEntries(Object.entries(d.caps).filter(([x, n]) => held(x, d) && n > 0)), effortMaps: Object.fromEntries(Object.entries(d.effortMaps).filter(([x, m]) => held(x, d) && Object.keys(m).length)), groupEfforts: Object.fromEntries(Object.entries(d.groupEfforts).filter(([x, l]) => d.members.includes(x) && l)), accounts: d.accounts.filter((a) => accountPids().includes(a.slice(0, a.indexOf("/")))), keys: d.keys, redact: d.redact || (g || gEdit.masked ? "follow" : ""), unlists: !!d.unlists, template: d.template || "" }, t(g ? "{name} saved" : "{name} added", { name: d.name.trim() || idOf() }))

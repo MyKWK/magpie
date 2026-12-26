@@ -2133,7 +2133,10 @@ magpie.plugin("library", (ctx) => {
       r.append(glyph(GLYPH.search), w, button(t("Add"), "action", () => change("market/server", { id: "magpie-memory", values: {} }, t("{name} is in the library now", { name: "Magpie Memory" }))));
       card.append(r);
     }
-    if (card.childElementCount) body.append(card);
+    if (card.childElementCount) {
+      body.classList.add("lib-with-memory");
+      body.append(card);
+    }
     // what few change, folded under Advanced below the card: while the
     // summary is in the instructions, whether it gives each memory's why
     // (#7780); while conversations are read, whether what is learned is
@@ -4204,6 +4207,8 @@ magpie.plugin("library", (ctx) => {
     body.append(card);
     // no agent here: the sets alone, for the magpies that take them
     if (agentless()) { body.append(bar); return; }
+    body.classList.add("lib-with-agents");
+    if (body.firstElementChild.classList.contains("lib-follow")) body.classList.add("lib-following");
 
     const rh = el("div", "row-head");
     // which sets the agents switched on read, said where they're switched

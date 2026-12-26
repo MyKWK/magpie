@@ -1,0 +1,86 @@
+/* Paint the existing controls. Do not put a pseudo-element over their
+   status dots, progress spinners or touch targets. Keep the native hit
+   boxes and the press / reduced motion behaviour in app.css. */
+:where(html:not(.omarchy, [data-contrast])) button:is(.text, .pm-act, .ag-add, .ag-manage-button, .rt-gadd, .rt-flow-open,
+  .rt-flow-entry, .primary):not(.lib-icon, .lib-x, .lib-subtab, .lib-addpair, .quiet) {
+  border-radius: 999px;
+}
+
+/* Toolbars, editors, plugin actions and confirmations. Text links, menu
+   entries and row-sized buttons keep the surface they are on. */
+:where(html:not(.omarchy, [data-contrast])) :is(
+  button.text:is(.action, .ed-cancel, .pv-select, .sm-consent-some, .sm-find-opts, .sm-select, .sm-trash-btn,
+    .sm-pick-all, .sm-pick-invert, .sess-talk-btn, .sess-export, .rt-togroups, .rt-mask, .us-fold-all, .us-ciall),
+  :is(.bar, .ends, .actions, .row-head, .guide-acts, .profiles, .foot, .pv-head, .wall-pick, .gw-acts, .msk-acts, .sky-needs,
+    .rt-gacts, .rt-group, .rt-gedit > .ehead, .rt-flow-info, .lib-headacts, .lib-membar,
+    .lib-savebar, .lib-pickbar, .sm-head, .art-head, .usage-head, .led-bar) > button.text,
+  button.ag-add, button.ag-manage-button, button.pm-act, button.rt-gadd, button.rt-flow-open
+):not(.primary, .danger, .danger-fill, .quiet, .busy, .done, .bad, .pm-up, .go, .on, .open,
+  .lib-icon, .lib-x, .lib-addpair, :disabled, [aria-disabled="true"], [aria-pressed="true"], [aria-expanded="true"]),
+:where(html:not(.omarchy, [data-contrast])) #view-library .lib-headacts > button.text:not(.on, .busy, :disabled, [aria-pressed="true"]) {
+  color: var(--liquid-ink);
+  border-color: var(--glass-edge);
+  background-color: var(--liquid-face);
+  background-image: var(--liquid-glint);
+  box-shadow: var(--liquid-edge);
+}
+
+/* Keep full-strength ink under the labels. Only the upper rim and lower
+   edge of a tinted button catch the light. */
+:root:not(.omarchy, [data-picture], [data-contrast], [data-custom-accent]) {
+  --button-reflection: linear-gradient(176deg, rgba(255, 255, 255, .28), transparent 29%, transparent 72%, rgba(57, 205, 255, .16));
+}
+:where(html:not(.omarchy, [data-contrast])) button.primary:enabled:not(
+  .danger, .danger-fill, .busy, .bad, :disabled, [aria-disabled="true"]),
+:where(html:not(.omarchy, [data-contrast])) #addSheet .add-tools button.custom:not(.busy, .on, :disabled),
+:where(html:not(.omarchy, [data-contrast])) .pm-dact button.pm-act.go:not(.busy, :disabled),
+:where(html:not(.omarchy, [data-contrast])) .rt-gedit[data-workflow] .rt-rules button.rt-gadd:not(.busy, :disabled) {
+  background-color: var(--liquid-tint);
+  color: var(--liquid-tint-ink);
+  background-image: var(--button-reflection, none);
+  box-shadow: var(--liquid-edge);
+}
+
+/* The destructive confirmation's red and its foreground are a pair.
+   Preserve both, including the different pair used inside a dialog. */
+:where(html:not(.omarchy, [data-contrast])) .bar button.text.danger:not(.busy, .danger-fill, :hover, :disabled),
+:where(html:not(.omarchy, [data-contrast])) button.text.danger-fill:not(:disabled, .busy) {
+  box-shadow: var(--liquid-edge);
+}
+:where(html:not(.omarchy, [data-contrast])) button.rt-flow-open[aria-pressed="true"] {
+  color: var(--liquid-tint-ink);
+  background: var(--button-reflection, none), var(--liquid-tint);
+  box-shadow: var(--liquid-edge);
+}
+
+/* Reserve live backdrop sampling for short bars, never for all the
+   model chips or every row in a scrollable list. */
+:where(html:not(.omarchy, [data-contrast])) :is(.bar, .ends, .lib-headacts, .lib-savebar, .pv-head,
+  .rt-gacts, .rt-gadds, .gw-acts) > button:is(.text, .rt-gadd):not(.danger, .quiet, .busy, :disabled) {
+  -webkit-backdrop-filter: var(--liquid-filter);
+  backdrop-filter: var(--liquid-filter);
+}
+
+/* A pressed or selected chip keeps the page's own selection colour,
+   tick, outline or drop target. */
+:where(html:not(.omarchy, [data-contrast])) button:is(.sess-pick, .proto.pick, .achip, .mchip, .chip, .rt-flow-entry):not(
+  .on, .open, .set, .cur, .ro, .bad, .busy, .dragging, .pending, .auto, :disabled, :focus, :hover,
+  [aria-disabled="true"], [aria-pressed="true"]) {
+  background-color: var(--liquid-face);
+  background-image: var(--liquid-glint);
+  box-shadow: var(--liquid-edge);
+  border-color: var(--glass-edge);
+}
+@media (hover: hover) and (pointer: fine) {
+  :where(html:not(.omarchy, [data-contrast])) button:is(.text.action, .pm-act, .rt-gadd, .rt-flow-open):hover:not(
+    .primary, .danger, .danger-fill, .busy, .bad, .done, .on, :disabled, [aria-disabled="true"]),
+  :where(html:not(.omarchy, [data-contrast])) :is(.bar, .ends, .rt-gacts, .rt-group, .pv-head, .gw-acts) > button.text:hover:not(
+    .primary, .danger, .danger-fill, .busy, .on, :disabled, [aria-pressed="true"]),
+  :where(html:not(.omarchy, [data-contrast])) #view-library .lib-headacts > button.text:hover:not(.on, .busy, :disabled, [aria-pressed="true"]) {
+    border-color: var(--glass-action);
+    box-shadow: var(--liquid-edge), inset 0 0 0 1px var(--glass-action);
+  }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
+  body { --button-reflection: none; }
+}

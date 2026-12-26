@@ -1,0 +1,78 @@
+/* Lighting belongs to the controls. A row, list or scroll surface doesn't
+   need a separate blur behind each of its children. */
+:root {
+  --liquid-face: rgba(243, 250, 255, .46);
+  --liquid-glint: linear-gradient(157deg, rgba(255, 255, 255, .44), transparent 47%, rgba(203, 237, 255, .12));
+  --liquid-edge: inset 0 1px 1px rgba(255, 255, 255, .96), inset 0 -1px 1px rgba(255, 255, 255, .75),
+    inset 0 0 0 1px rgba(255, 255, 255, .5), inset 0 -2px 5px rgba(36, 93, 159, .09),
+    0 0 0 .5px rgba(28, 68, 122, .1), 0 2px 5px rgba(10, 58, 117, .1);
+  --liquid-filter: blur(12px) saturate(155%);
+  --liquid-ink: #233957;
+  --liquid-tint: rgba(0, 88, 224, .96);
+  --liquid-tint-ink: white;
+  --liquid-night-glint: linear-gradient(157deg, rgba(223, 244, 255, .2), transparent 48%, rgba(143, 212, 255, .08));
+  --liquid-night-edge: inset 0 1px 1px rgba(235, 250, 255, .44), inset 0 -1px 1px rgba(166, 213, 255, .2),
+    inset 0 0 0 1px rgba(215, 237, 255, .16), inset 0 -2px 5px rgba(0, 41, 112, .25),
+    0 2px 6px rgba(1, 14, 44, .24);
+}
+:root[data-theme="dark"] {
+  --liquid-face: rgba(59, 89, 132, .5);
+  --liquid-glint: var(--liquid-night-glint);
+  --liquid-edge: var(--liquid-night-edge);
+  --liquid-ink: #f2f8ff;
+  --liquid-tint: #0962d8;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --liquid-face: rgba(59, 89, 132, .5);
+    --liquid-glint: var(--liquid-night-glint);
+    --liquid-edge: var(--liquid-night-edge);
+    --liquid-ink: #f2f8ff;
+    --liquid-tint: #0962d8;
+  }
+}
+html:is([data-custom-accent], [data-picture], [data-contrast], .omarchy) body {
+  --liquid-face: var(--card);
+  --liquid-ink: var(--fg);
+  --liquid-edge: var(--seg-edge);
+  --liquid-tint: var(--accent);
+  --liquid-tint-ink: var(--accent-fg);
+  --liquid-glint: none;
+  --liquid-filter: none;
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
+  html:root body {
+    --liquid-face: var(--card);
+    --liquid-ink: var(--fg);
+    --liquid-glint: none;
+    --liquid-edge: inset 0 0 0 1px var(--line);
+    --liquid-tint: var(--accent);
+    --liquid-tint-ink: var(--accent-fg);
+    --liquid-filter: none;
+  }
+}
+
+/* Keep a finger's vertical scroll and pinch-to-zoom. A horizontal movement
+   starts on the selected item only, leaving the other options for scrolling. */
+:is(.top .seg, .segs, .ptabs, .set-tabs, .rt-flow-tabs) > button.on { touch-action: pan-y pinch-zoom; }
+.liquid-dragging { cursor: grabbing; user-select: none; -webkit-user-select: none; }
+.liquid-dragging > button { cursor: inherit; }
+.liquid-dragging > .thumb { will-change: transform; }
+.liquid-dragging > button.on:active { transform: none; }
+/* Workflow and Settings share slide()'s two-pixel thumb origin. */
+body .rt-gedit[data-workflow] .rt-flow-tabs,
+body .set-tabs {
+  position: relative;
+  isolation: isolate;
+  padding-block: 2px;
+  background: var(--segment-rail, var(--glass-control));
+  box-shadow: var(--liquid-edge);
+}
+:is(.rt-flow-tabs, .set-tabs) > button { position: relative; z-index: 1; }
+body :is(.rt-flow-tabs, .set-tabs) > button.on {
+  color: var(--glass-pick, var(--mark)); background: transparent; box-shadow: none;
+}
+:is(.rt-flow-tabs, .set-tabs) > .thumb {
+  border-radius: 99px; background: var(--segment-lens, var(--mark-fill, var(--seg-thumb)));
+  box-shadow: var(--segment-rim, var(--seg-edge));
+}

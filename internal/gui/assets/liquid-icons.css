@@ -1,0 +1,44 @@
+/* A single rim around the title-bar tools. fitTop measures this group
+   beside the tabs, and layoutNav moves Settings and the sidebar toggle.
+   Keep its geometry, the drag regions and the update dismiss button. */
+:where(html:not(.omarchy)) .top > .actions,
+:where(html:not(.omarchy)) body.side-nav .top:not(.tight) > .actions,
+:where(html:not(.omarchy)) button.icon:is(.side-toggle, .nav-back) {
+  border-radius: 999px;
+  background: var(--liquid-glint), var(--liquid-face);
+  box-shadow: var(--liquid-edge);
+  -webkit-backdrop-filter: var(--liquid-filter);
+  backdrop-filter: var(--liquid-filter);
+}
+:where(html:not(.omarchy)) .top > .actions > .icon:not(.winclose) {
+  border-radius: 999px;
+  color: var(--liquid-ink);
+}
+:where(html:not(.omarchy)) button.icon:is(.side-toggle, .nav-back) { color: var(--liquid-ink); }
+:where(html:not(.omarchy)) .top > .actions > .icon:is(.on, [aria-pressed="true"]) {
+  color: var(--liquid-tint-ink);
+  background: var(--liquid-glint), var(--liquid-tint);
+  box-shadow: var(--liquid-edge);
+}
+:where(html:not(.omarchy)) .top > .actions > .icon.spin { color: var(--mark); }
+
+/* Standalone tools stay visible. In dense lists only the hovered tool
+   catches the light, so a long list doesn't need a filter on every row. */
+:where(html:not(.omarchy)) button:is(.pd-close, .guide-x, .sess-nav, .lib-dl-x, .sv-fold, .msk-step,
+  .rt-addc:not(.wide), .rt-adduse, .rt-rmore, .usage-refresh .icon, .range-menu .rm-step):not(.open, .on) {
+  border-radius: 999px;
+  color: var(--liquid-ink);
+  background: var(--liquid-glint), var(--liquid-face);
+  box-shadow: var(--liquid-edge);
+}
+@media (hover: hover) and (pointer: fine) {
+  :where(html:not(.omarchy)) button:is(.top .icon, .side-toggle, .pd-close, .guide-x, .sess-nav,
+    .usage-refresh .icon, .sv-fold, .msk-step, .rt-rmore, .lib-dl-x, .lib-hubinfo, .lib-icon,
+    .lib-x, .rt-addc:not(.wide), .rt-adduse, .copy, .key-edit, .quota-acct-fold, .fold,
+    .range-menu .rm-step, .key-clear):hover:not(:disabled, [aria-disabled="true"], .winclose,
+    .off, .done, .spin, .busy, .reading, .on, .open, .danger, .sm-del) {
+    color: var(--fg);
+    background: var(--liquid-glint), var(--glass-selected);
+    box-shadow: var(--liquid-edge);
+  }
+}

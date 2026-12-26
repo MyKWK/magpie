@@ -203,18 +203,8 @@ function wallShow(s) {
       await lookPaint();
     }).catch(statusErr).then(() => at === saved && body.removeProperty("--wall-veil"));
   };
-  const stopAt = (x) => {
-    const r = rail.getBoundingClientRect();
-    return Math.round(Math.max(0, Math.min(1, (x - r.left) / r.width)) * last);
-  };
   if (!locked) {
-    track.onpointerdown = (e) => {
-      track.setPointerCapture(e.pointerId);
-      track.classList.add("drag");
-      see(stopAt(e.clientX));
-    };
-    track.onpointermove = (e) => { if (track.classList.contains("drag")) see(stopAt(e.clientX)); };
-    track.onpointerup = track.onpointercancel = () => { if (!track.classList.contains("drag")) return; track.classList.remove("drag"); commit(); };
+    bindStops(track, rail, last, see, commit);
     track.onkeydown = (e) => {
       const to = { ArrowLeft: at - 1, ArrowDown: at - 1, ArrowRight: at + 1, ArrowUp: at + 1, Home: 0, End: last }[e.key];
       if (to === undefined) return;

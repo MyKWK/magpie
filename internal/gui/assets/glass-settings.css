@@ -1,0 +1,90 @@
+/* In the sidebar layout the tabs live in the navigation and the search
+   moves to the title bar. Keep the sticky header's measured bounds. */
+:where(html:not(.omarchy)) .set-tabs {
+  flex: 1 1 42em; justify-content: space-evenly; margin-left: 0; padding: 4px;
+  border-radius: 20px; background: var(--glass-control); box-shadow: var(--glass-shadow);
+}
+.set-tabs button {
+  height: 28px; padding: 0 9px; border-radius: 16px;
+  font-size: 12px; text-transform: none; letter-spacing: normal;
+}
+:where(html:not(.omarchy)) .set-tabs button.on {
+  background: var(--mark-fill, var(--glass-selected)); box-shadow: var(--glass-lift);
+}
+:where(html:not(.omarchy)) .set-tabs button:not(.on):hover { background: var(--pill-hover); }
+.set-q { border-radius: 20px; padding-inline: 13px; }
+body.side-nav :where(#view-settings:not(.set-searching)) .set-q { flex-basis: 250px; }
+
+/* One edge per group. Lists can be empty while a feature is off, and a
+   search keeps only groups with matches. */
+.set-page .list.prefs { border-radius: 18px; }
+#view-settings .set-page .row-head { margin: 6px 0 8px; padding-inline: 8px; }
+.set-page .row-head .label, .set-searching .set-page::before {
+  font-size: 14px; letter-spacing: normal; text-transform: none;
+}
+:where(html:not(.omarchy)) .set-page .row-head .label { color: var(--glass-title); }
+.set-searching .set-page::before { margin: 12px 8px 8px; }
+#view-settings .set-page > .list:not(:last-child), #about > .list:not(:last-child) { margin-bottom: 14px; }
+.set-page .prefs-more > summary { padding: 6px 10px; font-size: 13px; border-radius: 14px; }
+:where(html:not(.omarchy)) .set-page .prefs-more > summary:hover { background: var(--glass-control); }
+.set-page :is(input.words, .set-field, .proxy-segs input, input.at) { border-radius: 12px; }
+.set-page :is(.mask-try-in, textarea.words) { border-radius: 14px; }
+.set-page .row.pref :is(.proto.pick, .pref-pick), .wall-pick .text { border-radius: 18px; }
+:where(html:not(.omarchy)) .set-page .row.pref :is(.proto.pick, .pref-pick, .wall-pick .text):not(:hover, .open) {
+  background: var(--glass-control); box-shadow: var(--glass-lift);
+}
+
+
+@media (min-width: 1025px) {
+  .set-tabs { padding: 6px; border-radius: 26px; }
+  .set-tabs button { height: 36px; border-radius: 20px; font-size: 13px; }
+  .set-head .set-q { height: 38px; font-size: 13px; }
+  .set-page .list.prefs { border-radius: 24px; }
+  .set-page .row-head .label, .set-searching .set-page::before { font-size: 16px; }
+  #view-settings .set-page .row.pref:not(.lan-address-row, .feat-set) {
+    min-height: 36px; padding-inline: 20px;
+  }
+  .set-page .row.pref > .who > .name { font-size: 14px; }
+  .set-page .row.pref .proto.pick, .set-page .pref-pick, .wall-pick .text { height: 32px; }
+  .wall-pick .text { padding-inline: 13px; }
+  .set-page .segs > .opt { min-height: 28px; }
+}
+
+/* A real border and an even-sized plus share a centre at 1x in WebKit. */
+.accent-pick .swatch.own:not(.on) { border: 2px solid var(--line); box-shadow: none; }
+.accent-pick .swatch.own:not(.on)::after { background-size: 8px 2px, 2px 8px; }
+
+/* Leave room for the 212px sidebar and gutters. A size container here
+   forces layout while renderSettings still has rows removed, clamping
+   the scroll position and moving a pressed option out from under the hand. */
+@media (min-width: 1280px) {
+  :where(#view-settings:not(.set-searching)) #setPage-general > .list.prefs {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 504px), 1fr)); column-gap: 16px;
+  }
+  #setPage-general > .list > .row:first-child { margin-top: 1px; }
+  :where(html:not(.omarchy) #view-settings:not(.set-searching)) #setPage-general > .list > :nth-child(2 of .row:not([hidden])) { border-top-color: transparent; }
+  #setPage-general > .list > :is(.font-row, #textSizeRow, #fullContextRow, .plain-names-row) { grid-column: 1 / -1; }
+  #setPage-general > .list > .row > .who > .name { white-space: normal; overflow-wrap: anywhere; }
+}
+
+/* On a narrow desktop window, keep long option strips below their names. */
+@media (max-width: 760px) {
+  :where(body:not(.web)) .set-page .row.pref {
+    flex-wrap: wrap; row-gap: 8px;
+  }
+  :where(body:not(.web)) .set-page .row.pref > :is([id$="Segs"], .val, #contextCapVal) {
+    max-width: 100%; margin-left: auto;
+  }
+  :where(body:not(.web)) #textSizeSegs { flex-basis: 100%; text-align: right; }
+  .set-page .row.pref :is(.segs, .compact-at, #contextCapVal > div) { max-width: 100%; flex-wrap: wrap; }
+  .set-page .row.pref > .who > .name { white-space: normal; overflow-wrap: anywhere; }
+}
+
+/* Menus live under body. Keep their own positioning, scrolling and
+   wallpaper-aware popover colour. */
+:where(html:not(.omarchy)) .set-hint {
+  padding: 10px 14px; border-radius: 15px; box-shadow: var(--glass-lift);
+  -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+}
+.pop:is(.font-menu, .nav-pages-menu) .pm-item { border-radius: 12px; }
+.wall-folder .wf-pic { border-radius: 14px; }

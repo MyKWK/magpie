@@ -5,6 +5,15 @@
 (function () {
   var asked = new URLSearchParams(location.search).get("theme");
   var prefs = window.bootPrefs;
+  // The server's look key is accent,wallpaper-stamp followed by the
+  // contrast preference. Respect a custom appearance from first paint.
+  window.glassLook = function (key) {
+    var root = document.documentElement;
+    root.toggleAttribute("data-custom-accent", !!key.split(",")[0]);
+    root.toggleAttribute("data-picture", /,\d/.test(key));
+    root.toggleAttribute("data-contrast", key.endsWith("more"));
+  };
+  window.glassLook(prefs && prefs.look || ",");
   var saved = prefs && prefs.theme;
   var theme = asked || (saved && saved !== "system" ? saved : "");
   if (theme) document.documentElement.dataset.theme = theme;

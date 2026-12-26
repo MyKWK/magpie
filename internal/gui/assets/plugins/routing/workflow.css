@@ -1,0 +1,236 @@
+/* The live route still owns the wire endpoints, row heights and folds. */
+:where(html:not(.omarchy)) .rt {
+  background: var(--glass-card); border-color: var(--glass-edge);
+  border-radius: 24px; box-shadow: var(--glass-shadow);
+}
+:where(html:not(.omarchy)) .rt-node {
+  border-color: var(--glass-edge); border-radius: 18px;
+  background: var(--glass-control); box-shadow: var(--glass-lift);
+}
+:where(html:not(.omarchy)) .rt-hub {
+  background: var(--glass-selected); border-radius: 24px;
+  box-shadow: var(--glass-shadow); color: var(--glass-title);
+}
+:where(html:not(.omarchy)) .rt-hub i { background: var(--accent-soft); color: var(--glass-action); }
+:where(html:not(.omarchy)) .rt-accts li:not(.rt-gap, .on, .hit, .lift) {
+  background-color: var(--glass-control); border-radius: 14px;
+}
+:where(html:not(.omarchy)) .rt-group button.tag.rt-flow-entry {
+  border: 0; padding: 2px 10px; background: var(--accent-soft);
+  color: var(--glass-action); border-radius: 14px; font-weight: 550;
+}
+.rt-flow-open {
+  font-weight: 550; font-size: 12px; color: var(--glass-action);
+  background: var(--glass-selected); border-radius: 16px; box-shadow: var(--glass-lift);
+  padding: 5px 12px; flex: none;
+}
+.rt-flow-open:hover, .rt-group button.tag.rt-flow-entry:hover { text-decoration: underline; }
+@media (min-width: 1000px) {
+  .rt-group .nm b { font-size: 15px; }
+  .rt-group > button.text { border-radius: 16px; padding-inline: 13px; background: var(--glass-control); box-shadow: var(--glass-lift); }
+  .rt-group > button.text:hover { background: var(--glass-selected); }
+  .rt-group .tag { border-radius: 12px; }
+}
+@media (max-width: 650px) {
+  .rt-gedit > .ehead { flex-wrap: wrap; }
+  .rt-flow-open { padding: 4px 7px; font-size: 11px; }
+}
+
+/* Group a member with its own switch, drag handle and actions. */
+.rt-gedit[data-workflow="members"] .fbrow.rt-mrow {
+  min-height: 48px; padding: 8px 12px; border-radius: 14px;
+}
+.rt-gedit[data-workflow="members"] .fbrow.rt-mrow:not(.dragging) {
+  background: var(--glass-control); box-shadow: var(--glass-lift);
+}
+@media (max-width: 760px) {
+  body.web .rt-gedit .fbrow.rt-mrow { padding: 12px 8px; border-radius: 14px; row-gap: 6px; }
+  body.web .rt-gedit .fbrow.rt-mrow:not(.dragging) { background: var(--glass-control); box-shadow: var(--glass-lift); }
+  body.web .rt-gedit > .bar { margin-top: 4px; }
+}
+
+/* All fields and the three views share the same form controls. Only
+   presentation changes. [hidden] still belongs to the editor. */
+.rt-gedit[data-workflow]:not([data-workflow="members"]) > :not(.ehead, .bar, .rt-flow-tabs, .rt-flow-board, .rt-flow-detail, .rt-flow-field, .rt-flow-label, .rt-gadv),
+.rt-gedit[data-workflow]:not([data-workflow="advanced"]) > .rt-gadv { display: none; }
+.rt-gedit:is([data-workflow="members"], [data-workflow="advanced"]) > :is(.rt-flow-field, .rt-flow-label),
+.rt-gedit[data-workflow] > .rt-flow-label,
+.rt-gedit[data-workflow="map"] .rt-flow-rules > .hint,
+.rt-gedit[data-workflow="map"] .rt-flow-rules .rt-rules > .fbl,
+.rt-gedit[data-workflow="detail"] .rt-rule:not(.rt-flow-current),
+.rt-flow-tabs[hidden], .rt-flow-board[hidden], .rt-flow-detail[hidden] { display: none; }
+.rt-gedit:is([data-workflow="map"], [data-workflow="detail"]) {
+  grid-template-columns: minmax(0, 36fr) minmax(0, 64fr);
+  align-items: start; gap: 14px;
+}
+.rt-gedit[data-workflow] .rt-classifier::before {
+  content: attr(data-label); color: var(--fg-2); font-size: 13px; margin-right: 6px;
+}
+@media (min-width: 761px) {
+  /* edAlignAt measures the outer grid to align the Advanced fold. It needs
+     a first column even when Models and its labels are out of sight. */
+  .rt-gedit[data-workflow="advanced"] { grid-template-columns: min(25%, 138px) minmax(0, 1fr); }
+  .rt-gedit[data-workflow="advanced"] > .rt-gadv { padding: 16px; border-radius: 18px; background: var(--glass-card); }
+}
+.rt-gedit[data-workflow] > .rt-flow-field:not(.rt-flow-rules) { grid-column: 1 / -1; min-width: 0; margin-top: -6px; }
+.rt-gedit[data-workflow="map"] > .rt-flow-rules { grid-column: 1 / -1; }
+@media (min-width: 901px) {
+  .rt-gedit[data-workflow] > .ehead > b { color: var(--glass-title); font-size: 21px; letter-spacing: -.3px; }
+  .rt-gedit[data-workflow="map"] { grid-template-columns: max-content minmax(0, 1fr); }
+  .rt-gedit[data-workflow="map"] > .rt-flow-tabs { grid-row: 2; grid-column: 1; }
+  .rt-gedit[data-workflow="map"] > .rt-flow-rules {
+    grid-row: 2; grid-column: 2; align-self: center; justify-self: end;
+  }
+  .rt-gedit[data-workflow="map"] .rt-gadds { justify-content: end; }
+  .rt-gedit[data-workflow="map"] .rt-rules .rt-gadd { min-height: 34px; font-size: 13px; padding-inline: 20px; }
+  .rt-gedit[data-workflow="map"] .rt-flow-paths .rt-flow-path { height: 90px; }
+  .rt-gedit[data-workflow="map"] .rt-flow-lines small { margin-top: 2px; }
+}
+.rt-flow-source .rt-flow-lines small {
+  display: inline-block; max-width: 100%; padding: 4px 14px;
+  border-radius: 16px; color: var(--glass-action); background: var(--accent-soft);
+}
+:where(html:not(.omarchy, [data-picture], [data-contrast], [data-custom-accent])) .rt-groups.rt-workflow {
+  background-color: transparent; box-shadow: none; border-color: transparent;
+}
+.rt-groups > .rt-gedit[data-workflow] { border-radius: 22px; }
+:where(html:not(.omarchy, [data-picture])) .rt-groups.rt-workflow > .rt-group:not(:hover, .picked, .selected) { background-color: var(--glass-card); }
+.rt-gedit[data-workflow] .rt-flow-tabs {
+  grid-column: 1 / -1; justify-self: start; display: flex; flex-wrap: wrap;
+  padding: 4px; border-radius: 24px; background: var(--glass-control); box-shadow: var(--glass-lift);
+}
+.rt-flow-tabs button {
+  padding: 8px 18px; font-size: 13px; font-weight: 550; border-radius: 19px;
+  color: var(--fg-2);
+}
+.rt-flow-tabs button[aria-pressed="true"] {
+  color: var(--glass-action); background: var(--glass-selected); box-shadow: var(--glass-lift);
+}
+.rt-flow-tabs button:hover { color: var(--glass-action); }
+.rt-groups > .rt-gedit[data-workflow] { background: var(--glass-side); box-shadow: var(--glass-shadow); }
+.rt-gedit[data-workflow] .rt-gadds { flex-wrap: wrap; }
+.rt-gedit[data-workflow] .rt-rules .rt-gadd { background: var(--glass-action); color: var(--accent-fg); padding-inline: 15px; border: 0; border-radius: 18px; }
+.rt-gedit[data-workflow] > .bar {
+  margin-inline: 0; padding: 10px 14px; bottom: 4px; box-shadow: var(--glass-shadow);
+  border-radius: 24px; background: var(--glass-selected);
+  -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+}
+.rt-gedit[data-workflow] > .bar > button.text:not(.danger) { border-radius: 18px; height: 34px; padding-inline: 18px; }
+.rt-flow-board, .rt-flow-detail, .rt-gedit[data-workflow="detail"] > .rt-flow-rules {
+  background: var(--glass-card); border-radius: 22px; min-width: 0; box-shadow: var(--glass-shadow);
+}
+.rt-flow-board {
+  background: var(--canvas-glass, var(--glass-card));
+  grid-column: 1 / -1; display: grid; grid-template-columns: 21% 68%;
+  align-items: center; justify-content: space-between; padding: 15px 3%;
+  max-height: clamp(300px, 57vh, max(300px, 100vh - 396px)); overflow: auto;
+}
+.rt-flow-guide, .rt-flow-caption {
+  grid-column: 1 / -1; color: var(--fg-2);
+}
+.rt-flow-guide { font-size: 14px; padding-block: 1px 16px; border-bottom: 1px solid var(--line); }
+.rt-flow-caption {
+  display: grid; grid-template-columns: 32% 39.1% 28.9%; font-size: 12px;
+  font-weight: 550; margin: 13px 0 5px;
+}
+.rt-flow-source, .rt-flow-paths .rt-flow-lines {
+  background: var(--glass-selected); color: var(--glass-title);
+  border-radius: 18px; box-shadow: var(--glass-lift);
+}
+.rt-flow-source {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 12px; padding: 26px 14px; border-radius: 28px; min-width: 0; text-align: center;
+}
+.rt-flow-source .rt-bird { width: 46px; height: 46px; }
+.rt-flow-source .rt-flow-lines b { font-size: 18px; }
+.rt-flow-source .rt-flow-lines { width: 100%; }
+.rt-flow-paths { position: relative; min-width: 0; }
+.rt-flow-paths > svg { position: absolute; width: 16.18%; right: 100%; top: 0; height: 100%; pointer-events: none; }
+.rt-flow-paths path { fill: none; stroke: var(--muted); stroke-opacity: .58; stroke-width: 1.5; stroke-dasharray: 4 4; vector-effect: non-scaling-stroke; }
+.rt-flow-paths path.lit { stroke: var(--glass-action); stroke-width: 2.5; stroke-opacity: 1; stroke-dasharray: none; }
+.rt-flow-paths .rt-flow-path {
+  display: grid; grid-template-columns: minmax(0, 1fr) 15% minmax(0, 1fr);
+  align-items: center; text-align: left; width: 100%; height: 94px; padding: 0;
+}
+.rt-flow-paths .rt-flow-path::before { content: ""; grid-column: 2; grid-row: 1; border-top: 1.5px dashed var(--muted); opacity: .58; }
+.rt-flow-paths .rt-flow-lines {
+  position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr);
+  align-content: center; align-items: center; gap: 4px 11px;
+  height: 74px; padding: 0 clamp(10px, 1.3vw, 20px); border: 1.5px solid transparent;
+}
+.rt-flow-paths .rt-flow-lines:first-child { grid-column: 1; grid-row: 1; }
+.rt-flow-paths .rt-flow-lines:last-child { grid-column: 3; grid-row: 1; }
+.rt-flow-lines :is(b, small) { min-width: 0; display: block; text-overflow: ellipsis; overflow: var(--line-clip, hidden); white-space: nowrap; }
+.rt-flow-lines b { font-size: 14px; font-weight: 600; }
+.rt-flow-lines small { color: var(--fg-2); font-size: 12px; }
+.rt-flow-lines :is(i, .ic) { grid-row: 1 / 3; }
+.rt-flow-lines i, .rt-flow-choice .rt-rhandle {
+  display: grid; place-items: center; width: 31px; height: 31px; font-size: 12px;
+  background: var(--accent-soft); color: var(--glass-action); border-radius: 50%; font-style: normal;
+}
+.rt-flow-lines b:first-child, .rt-flow-lines b:first-child + small { grid-column: 1 / -1; }
+.rt-flow-paths .rt-flow-lines:first-child::before, .rt-flow-paths .rt-flow-lines::after {
+  content: ""; position: absolute; width: 6px; height: 6px; border-radius: 50%; background: var(--muted); left: -4px;
+  top: calc(50% - 3px);
+}
+.rt-flow-paths .rt-flow-lines:first-child::after { left: auto; right: -4px; }
+.rt-flow-paths button:is(:hover, :focus) .rt-flow-lines { border-color: var(--glass-action); }
+.rt-flow-paths button:is(:hover, :focus)::before { border-top: 2px solid var(--glass-action); opacity: 1; }
+.rt-flow-paths button:is(:hover, :focus) i { color: var(--accent-fg); background: var(--glass-action); }
+.rt-flow-paths .pause i { background: var(--amber-soft); color: var(--amber); }
+.rt-flow-board.manual .rt-flow-path:not(.rt-flow-default) { opacity: .67; }
+
+/* In the inspector only the order scrolls. The editable pills stay mounted
+   and the real group's action bar stays reachable. */
+.rt-flow-detail { grid-column: 1; padding: 14px; }
+.rt-flow-info, .rt-flow-choice { display: flex; align-items: center; gap: 10px; }
+.rt-flow-info { justify-content: space-between; flex-wrap: wrap; padding: 2px 8px 10px; }
+.rt-flow-order { position: relative; max-height: clamp(175px, 42vh, 560px); overflow-y: auto; padding: 3px; overscroll-behavior: contain; }
+.rt-flow-choice { border-radius: 16px; padding-inline: 12px; }
+.rt-flow-choice.on { background: var(--glass-selected); box-shadow: inset 0 0 0 1.5px var(--glass-action); }
+.rt-flow-choice .rt-rhandle { flex: none; margin: 0; }
+.rt-flow-choice .rt-flow-path { min-width: 0; text-align: left; flex: 1; padding: 13px 0; color: var(--fg); }
+.rt-flow-choice .rt-flow-path:hover { color: var(--glass-action); }
+.rt-flow-choice .rt-flow-lines small { margin-top: 4px; color: var(--muted); }
+.rt-flow-choice.dragging { position: relative; z-index: 2; background: var(--card); box-shadow: var(--glass-shadow); }
+.rt-gedit[data-workflow="detail"] > .rt-flow-rules { padding: 20px; grid-column: 2; }
+.rt-gedit[data-workflow="detail"] .rt-flow-current { position: relative; padding: 0; display: flex; flex-direction: column; gap: 14px; border: 0; }
+.rt-gedit[data-workflow="detail"] .rt-flow-current :is(.rt-rhandle, .rt-arrow) { display: none; }
+.rt-gedit[data-workflow="detail"] .rt-rule > .rt-line { width: 100%; min-width: 0; gap: 10px; }
+.rt-gedit[data-workflow="detail"] .rt-flow-current > .rt-line::before {
+  content: attr(data-label); flex-basis: 100%; font-size: 15px; font-weight: 600;
+  color: var(--glass-title); padding-right: 36px;
+}
+.rt-gedit[data-workflow="detail"] .rt-flow-current .rt-then { border-top: 1px solid var(--line); padding-top: 17px; }
+.rt-gedit[data-workflow="detail"] .rt-flow-current > .rt-rmore { position: absolute; top: 0; right: 0; }
+.rt-gedit[data-workflow="detail"] .rt-rules > .rt-gadds { margin-top: 22px; }
+@media (max-width: 900px) {
+  .rt-gedit[data-workflow="map"] > .rt-flow-rules { grid-row: 3; }
+  .rt-flow-board { grid-template-columns: minmax(0, 1fr); padding: 10px 12px; max-height: clamp(246px, 48vh, max(246px, 100vh - 495px)); }
+  .rt-flow-paths .rt-flow-path { height: 66px; }
+  .rt-flow-paths .rt-flow-lines { height: 56px; }
+  .rt-flow-lines i { width: 23px; height: 23px; font-size: 11px; }
+  .rt-flow-paths .rt-flow-lines b { line-height: 16px; }
+  .rt-gedit[data-workflow] > .bar { background: var(--card); }
+  .rt-gedit[data-workflow] > .bar > button.text:not(.danger) { min-height: 40px; padding-inline: 14px; }
+  .rt-flow-paths > svg, .rt-flow-source, .rt-flow-caption > :first-child { display: none; }
+  .rt-flow-caption { grid-template-columns: 53.5% 46.5%; margin-top: 12px; }
+  .rt-flow-guide { padding-bottom: 10px; font-size: 13px; }
+  .rt-flow-paths .rt-flow-path { grid-template-columns: minmax(0, 1fr) 7% minmax(0, 1fr); }
+  .rt-flow-paths .rt-flow-lines { padding: 8px; gap: 4px; border-radius: 14px; }
+  .rt-flow-lines b { font-size: 13px; }
+  .rt-gedit[data-workflow="detail"] > :is(.rt-flow-rules, .rt-flow-detail) { grid-column: 1 / -1; }
+  .rt-flow-order { max-height: 150px; overscroll-behavior: auto; }
+  .rt-flow-tabs button { padding: 8px 9px; }
+  .rt-gedit[data-workflow="detail"] > .rt-flow-rules { padding: 14px; }
+  .rt-gedit[data-workflow] > .rt-flow-field:not(.rt-flow-rules) { margin-top: 0; }
+}
+
+@media (max-width: 760px) {
+  /* Keep the classifier above the scrollable paths, out from under Save. */
+  .rt-gedit[data-workflow="map"] > .rt-flow-field:not(.rt-flow-rules) { grid-row: 4; }
+  .rt-gedit[data-workflow="map"] > .rt-flow-board { grid-row: 5; max-height: max(250px, 100vh - 565px); }
+  .rt-gedit[data-workflow="map"] .rt-flow-guide { padding-bottom: 7px; }
+  .rt-gedit[data-workflow="map"] .rt-flow-caption { margin-block: 8px 0; }
+  .rt-gedit[data-workflow="map"] .rt-flow-lines small { font-size: 11px; }
+}

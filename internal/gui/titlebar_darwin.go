@@ -255,6 +255,33 @@ static void solidFrame(void *p) {
 	[w invalidateShadow];
 }
 
+// Wails creates the behind-window effect, but its public-API build leaves
+// WebKit painting an opaque page. Use the same switch as tintPanel.
+static void frostMain(void *p) {
+	NSWindow *w = (NSWindow *)p;
+	if (![w respondsToSelector:@selector(webView)]) return;
+	NSView *web = [w performSelector:@selector(webView)];
+	if (!web.superview) return;
+	@try {
+		[web setValue:@NO forKey:@"drawsBackground"];
+	} @catch (NSException *e) {
+		solidFrame(p);
+		return;
+	}
+	for (NSView *v in w.contentView.subviews) {
+		if (![v isKindOfClass:NSVisualEffectView.class]) continue;
+		NSVisualEffectView *effect = (NSVisualEffectView *)v;
+		if (effect.blendingMode != NSVisualEffectBlendingModeBehindWindow) continue;
+		// HUD retains large areas of colour while diffusing fine detail.
+		// The page supplies the light or dark tint.
+		effect.material = NSVisualEffectMaterialHUDWindow;
+		effect.frame = w.contentView.bounds;
+		w.backgroundColor = NSColor.clearColor;
+		return;
+	}
+	solidFrame(p);
+}
+
 // quietToolbar takes the menu off the main window's toolbar: a right-click
 // on the title bar (by the traffic lights) offered Icon and Text, Icon Only
 // and Text Only, for a toolbar that is empty and there only to inset the
@@ -281,11 +308,11 @@ import "github.com/wailsapp/wails/v3/pkg/application"
 // corners of a window with a plain title bar, and in the earlier design a
 // unified toolbar (see insetLights); either way the traffic lights stay
 // inset into the page's header, level with its logo. Where the toolbar stays, it has
-// no menu (quietToolbar). The window is opaque (solidFrame).
+// no menu (quietToolbar). Keep the main window’s behind-window effect.
 func plainTitlebar(w *application.WebviewWindow) {
 	application.InvokeSync(func() {
 		if p := w.NativeWindow(); p != nil {
-			C.solidFrame(p)
+			C.frostMain(p)
 			C.quietToolbar(p)
 			C.insetLights(p)
 		}

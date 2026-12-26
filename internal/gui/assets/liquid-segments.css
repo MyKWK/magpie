@@ -1,0 +1,58 @@
+/* Access permissions keep explicit buttons. The other strips use a
+   moving lens, leaving all hit areas on the original buttons. */
+:root:not(.omarchy, [data-picture], [data-contrast], [data-custom-accent]) {
+  /* Some strips sit on the sky itself. The card tint keeps the inactive
+     words readable over its brightest blue, including in the dark theme. */
+  --segment-rail: var(--glass-card);
+  --segment-lens: var(--liquid-glint),
+    radial-gradient(ellipse 70% 47% at 64% 112%, rgba(105, 237, 255, .54), transparent),
+    var(--glass-lens);
+  --segment-rim: inset 0 -2px 4px rgba(20, 102, 202, .12), var(--liquid-edge);
+}
+:where(html:not(.omarchy, [data-picture], [data-contrast], [data-custom-accent])) body :is(.segs:not(.lib-tabs, :where(#usageTab)), .ptabs) {
+  background: var(--segment-rail);
+  box-shadow: inset 0 0 0 1px var(--glass-edge), inset 0 1px 3px var(--glass-depth);
+  border-radius: 16px;
+}
+:where(html:not(.omarchy, [data-picture], [data-contrast], [data-custom-accent])) :is(
+  .segs:not(.lib-tabs, :where(#usageTab)) > .thumb, .ptabs > .thumb,
+  .art-acc-row .segs.art-segs > .opt.on
+) {
+  background: var(--segment-lens);
+  box-shadow: var(--segment-rim);
+  border-radius: 99px;
+}
+:where(html:not(.omarchy, [data-picture], [data-contrast], [data-custom-accent])) :is(.segs, .ptabs) > button.on {
+  /* Library, Sessions and Usage read their selection ink from this token. */
+  --glass-action: var(--glass-pick);
+  color: var(--glass-pick);
+}
+:where(html:not(.omarchy, [data-picture], [data-contrast], [data-custom-accent])) :is(.segs, .ptabs) > button.on em {
+  color: inherit;
+}
+
+/* A crescent at each end catches light on press. These highlights ride
+   the existing thumb, so they cannot intercept a click or move the label. */
+:where(html:not(.omarchy, [data-picture], [data-contrast], [data-custom-accent])) :is(.top .seg, .segs, .ptabs) > .thumb::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background: radial-gradient(ellipse 21px 90% at 0 16%, rgba(255, 255, 255, .93), transparent 75%),
+    radial-gradient(ellipse 18px 88% at 100% 87%, rgba(195, 250, 255, .96), transparent 78%);
+  opacity: .48;
+}
+:where(html:not(.omarchy, [data-picture], [data-contrast], [data-custom-accent])) :is(.top .seg, .segs, .ptabs):is(:active, .liquid-dragging) > .thumb::after {
+  opacity: 1;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .82), 0 2px 6px rgba(27, 113, 208, .26);
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
+  body {
+    --glass-pick: var(--mark);
+    --segment-rail: var(--pill);
+    --segment-lens: var(--mark-fill, var(--seg-thumb));
+    --segment-rim: var(--seg-edge);
+  }
+  :is(.top .seg, .segs, .ptabs) > .thumb::after { display: none; }
+}

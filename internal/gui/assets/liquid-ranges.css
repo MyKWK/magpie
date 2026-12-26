@@ -1,0 +1,123 @@
+/* The effort picker and the masking demo keep their native range input.
+   The panel and wallpaper sliders draw the same 16px knob on their own
+   rail. Keep its centre 8px from either end so it still meets every tick. */
+:where(html:not(.omarchy)) :is(.eslide, #effortRange, .xq-scrub) {
+  --range-bed: rgba(113, 148, 191, .34);
+  --range-active: var(--glass-action);
+  --range-rail: linear-gradient(90deg, var(--range-active) var(--fill, 0%), var(--range-bed) var(--fill, 0%));
+  --range-groove: inset 0 1px 1px rgba(18, 44, 84, .18), 0 1px 0 var(--glass-edge);
+  --range-knob: radial-gradient(ellipse 65% 38% at 31% 5%, rgba(255, 255, 255, .86), transparent 85%),
+    radial-gradient(ellipse 72% 42% at 65% 103%, rgba(135, 235, 255, .68), transparent),
+    var(--liquid-glint), linear-gradient(var(--glass-control), var(--glass-control)), var(--glass-lens);
+  --range-rim: inset 0 -2px 3px rgba(42, 143, 255, .24), 0 0 0 .5px rgba(37, 90, 143, .46),
+    0 2px 4px rgba(18, 49, 88, .18), var(--liquid-edge);
+  --range-return: .28s cubic-bezier(.22, 1.48, .36, 1);
+  --range-shape: scale(1);
+}
+:where(html:not(.omarchy)) :is(.eslide, #effortRange, .xq-scrub):focus-visible {
+  --range-focus: 0 0 0 2px var(--card), 0 0 0 4px var(--accent);
+}
+:where(html[data-contrast], html[data-custom-accent], html[data-picture]) :is(.eslide, #effortRange, .xq-scrub) {
+  --range-bed: var(--line);
+  --range-knob: var(--card);
+  --range-rim: var(--seg-edge);
+}
+:where(html:not(.omarchy)) :is(.eslide, #effortRange, .xq-scrub):hover:not([aria-disabled], :disabled) {
+  --range-shape: scale(1.08);
+}
+:where(html:not(.omarchy)) :is(.eslide.drag, #effortRange:active, .xq-scrub:active):not([aria-disabled], :disabled) {
+  --range-shape: scale(1.38, 1.06);
+  --range-return: .11s ease-out;
+}
+
+/* Only the drawing follows the pointer between values. The label, tick
+   and value stay at the nearest legal stop, including on release. */
+:where(html:not(.omarchy)) .eslide .rail {
+  background: var(--range-bed);
+  box-shadow: var(--range-groove);
+}
+:where(html:not(.omarchy)) .eslide .fill {
+  background: var(--range-active);
+  transition: width .2s var(--ease);
+}
+:where(html:not(.omarchy)) .eslide.drag .fill {
+  width: calc(100% * var(--hand, var(--p)));
+  transition: none;
+}
+:where(html:not(.omarchy)) .eslide .knob {
+  background: var(--range-knob);
+  -webkit-backdrop-filter: var(--liquid-filter);
+  backdrop-filter: var(--liquid-filter);
+  transition: left .2s var(--ease), transform var(--range-return);
+}
+:where(html:not(.omarchy)) .eslide[role="slider"] .knob {
+  transform: var(--range-shape);
+  box-shadow: var(--range-focus, 0 0 transparent), var(--range-rim);
+}
+:where(html:not(.omarchy)) .eslide.drag .knob {
+  left: calc(8px + var(--hand, var(--p)) * (100% - 16px));
+  transition: transform var(--range-return);
+}
+
+:where(html:not(.omarchy)) .xq-scrub {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  height: 20px;
+  cursor: pointer;
+}
+:where(html:not(.omarchy)) :is(#effortRange, .xq-scrub)::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 999px;
+  background: var(--range-rail);
+  box-shadow: var(--range-groove);
+}
+:where(html:not(.omarchy)) :is(#effortRange, .xq-scrub)::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  margin-top: -6px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--range-knob);
+  -webkit-backdrop-filter: var(--liquid-filter);
+  backdrop-filter: var(--liquid-filter);
+  box-shadow: var(--range-focus, 0 0 transparent), var(--range-rim);
+  transform: var(--range-shape);
+  transition: transform var(--range-return);
+}
+:where(html:not(.omarchy)) :is(#effortRange, .xq-scrub)::-moz-range-track {
+  height: 4px;
+  border-radius: 999px;
+  background: var(--range-rail);
+  box-shadow: var(--range-groove);
+}
+:where(html:not(.omarchy)) :is(#effortRange, .xq-scrub)::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--range-knob);
+  box-shadow: var(--range-focus, 0 0 transparent), var(--range-rim);
+  transform: var(--range-shape);
+  transition: transform var(--range-return);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :where(html:not(.omarchy)) :is(.eslide, #effortRange, .xq-scrub) {
+    --range-shape: none !important;
+    --range-return: 0s !important;
+  }
+  :where(html:not(.omarchy)) .eslide .knob,
+  :where(html:not(.omarchy)) .eslide .fill { transition: none; }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
+  :where(html:not(.omarchy)) :is(.eslide, #effortRange, .xq-scrub) {
+    --range-bed: var(--muted);
+    --range-active: var(--fg);
+    --range-knob: var(--card);
+    --range-rim: inset 0 0 0 2px var(--fg);
+    --range-groove: none;
+  }
+}

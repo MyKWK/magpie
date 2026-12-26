@@ -1,0 +1,65 @@
+/* The track's colour still identifies the state, including a custom accent.
+   Paint the rim inside it. Compact switches have only 2px around the knob. */
+:where(html:not(.omarchy, [data-contrast])) .lib-switch {
+  background-image: linear-gradient(170deg, rgba(255, 255, 255, .29), transparent 45%),
+    radial-gradient(ellipse at 60% 125%, rgba(255, 255, 255, .37), transparent 63%);
+  box-shadow: inset 0 0 0 .65px rgba(29, 57, 90, .22),
+    inset 0 2px 3px rgba(13, 37, 68, .15), inset 0 -1px 1px rgba(255, 255, 255, .44),
+    0 1px 1px rgba(255, 255, 255, .32);
+}
+:where(html:not(.omarchy, [data-contrast], [data-custom-accent])) .lib-switch:not(.on) {
+  background-color: rgba(128, 148, 171, .40);
+}
+/* The disabled on-track otherwise falls back to near-white on dark pages. */
+:where(html:not(.omarchy, [data-contrast], [data-custom-accent])) .lib-switch.on:disabled {
+  background-color: var(--glass-switch);
+}
+:where(html:not(.omarchy, [data-contrast])) .lib-switch:disabled { opacity: .55; }
+
+/* The original i still moves 12 or 13px. Only its reflection stretches
+   towards the free end when pressed. The switch, its hit area and baseline
+   stay put, including in the archive and mirror switches inside a button. */
+:root:not(.omarchy):not([data-contrast], [data-custom-accent]) .lib-switch > i {
+  background: transparent;
+  box-shadow: none;
+}
+:where(html:not(.omarchy, [data-contrast], [data-custom-accent])) .lib-switch > i::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: 99px;
+  background: radial-gradient(ellipse 80% 60% at 35% 17%, #fff, transparent 88%),
+    linear-gradient(165deg, transparent 43%, rgba(152, 191, 224, .21) 78%, rgba(255, 255, 255, .6)),
+    rgba(255, 255, 255, .84);
+  box-shadow: inset 0 0 0 .8px rgba(255, 255, 255, .95),
+    inset 0 -1px 2px rgba(36, 98, 154, .25), 0 .5px 1px rgba(21, 43, 62, .23),
+    0 1px 3px rgba(21, 43, 62, .24);
+  transition: left .24s cubic-bezier(.24, 1.4, .36, 1), right .24s cubic-bezier(.24, 1.4, .36, 1);
+}
+button[role="switch"]:not(:disabled, [aria-disabled="true"], .busy):active i::after {
+  right: -24%;
+  transition-duration: .1s;
+}
+button[role="switch"][aria-checked="true"]:not(:disabled, [aria-disabled="true"], .busy):active i::after {
+  left: -24%;
+  right: 0;
+}
+
+/* The MCP routing switch is a labelled chip with a hollow or filled dot. */
+:where(html:not(.omarchy, [data-contrast])) .lib-tag.lib-route[role="switch"] {
+  background-image: var(--liquid-glint);
+  box-shadow: var(--liquid-edge);
+}
+@media (prefers-reduced-motion: reduce) {
+  .lib-switch, .lib-switch > i, .lib-switch > i::after { transition: none; }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
+  :where(html:not(.omarchy)) .lib-switch { background-image: none; box-shadow: inset 0 0 0 1px var(--muted); }
+  :where(html:not(.omarchy)) .lib-switch:not(.on) { background-color: var(--pill); }
+  :root:not(.omarchy):not([data-contrast], [data-custom-accent]) .lib-switch > i {
+    background: var(--fg);
+  }
+  :root:not(.omarchy):not([data-contrast], [data-custom-accent]) .lib-switch.on > i { background: var(--bg); }
+  .lib-switch > i::after { content: none; }
+}

@@ -1,0 +1,106 @@
+/* Usage shares its meters with the tray and its charts with Routing. Keep
+   the surfaces here inside the page, including the request detail view. */
+:where(html:not(.omarchy) #view-usage) .usage-pane :is(
+  .stats, .chart, .subscription-card, .qt-wrap, .sess-card, .led-strip,
+  .led-up, .led-trend, .led-speed, .led-heat, .led-wrap, .led-box,
+  .ctx-card, .ctx-agent, .ctx-tune, .ctx-sess-list, .ctx-none
+) {
+  background: var(--glass-card);
+  border-color: var(--glass-edge);
+  border-radius: 20px;
+  box-shadow: var(--glass-shadow);
+}
+
+/* The source picker rounds its outer buttons to match the strip. */
+:where(html:not(.omarchy) #view-usage) .usage-pane .led-vias { border-radius: 12px; }
+:where(html:not(.omarchy) #view-usage) .usage-head { margin-bottom: 12px; }
+:where(html:not(.omarchy) #view-usage) .usage-pane .segs { background: var(--glass-control); }
+:where(html:not(.omarchy) #view-usage) .usage-head .segs { background: var(--glass-card); }
+:where(html:not(.omarchy) #view-usage) .usage-head .opt:not(.on) { color: var(--fg-2); }
+:where(html[data-theme="light"]:not(.omarchy, [data-custom-accent], [data-contrast]) #view-usage) .usage-head .opt.on { color: var(--glass-action); }
+:where(html:not(.omarchy) #view-usage) .usage-scope-bar { padding-bottom: 10px; }
+:where(html:not(.omarchy) #view-usage) .usage-note { color: var(--fg-2); }
+:where(html:not(.omarchy) #view-usage) .usage-pane > .sess-tools + .usage-note { padding-block: 4px 10px; }
+:where(html:not(.omarchy) #view-usage) .usage-pane > .sess-tools:not(:empty) {
+  padding-inline: 12px;
+  border-radius: 18px;
+  background: var(--glass-card);
+  box-shadow: var(--glass-shadow);
+}
+:where(html:not(.omarchy) #view-usage) .sess-tools :is(.sess-pick, .sess-filter) {
+  border-radius: 18px;
+  background: var(--glass-control);
+  color: var(--fg-2);
+}
+:where(html:not(.omarchy) #view-usage) .sess-tools .sess-pick:is(.set, .open, :hover) {
+  background: var(--glass-selected);
+  color: var(--fg);
+}
+
+/* Caption, figure, then the breakdown. Leave the six session figures
+   their full width for durations and translated units. */
+:where(html:not(.omarchy) #view-usage) .kpi > :is(span, .kpi-pick) { order: -1; }
+:where(html:not(.omarchy) #view-usage) .kpi > b { margin-block: 5px 2px; letter-spacing: -.025em; }
+:where(html:not(.omarchy) #view-usage) :is(.kpi, .kpi-pick) > span { letter-spacing: .01em; }
+:where(html:not(.omarchy) #view-usage) .chart { margin-top: 14px; }
+:where(html:not(.omarchy) #view-usage) .chart .peak { color: var(--muted); }
+:where(html:not(.omarchy)) #chart .bars {
+  background: linear-gradient(var(--line-2) 1px, transparent 1px) 0 0 / 100% 33.333%;
+}
+:where(html:not(.omarchy)) #chart .bar i.in { background: var(--glass-action); opacity: .9; }
+:where(html:not(.omarchy)) #chart .bar i.out { background: var(--c6); border-radius: 5px 5px 0 0; }
+:where(html:not(.omarchy) #view-usage) .row.stat .share,
+:where(html:not(.omarchy) #view-usage) .quota-track { height: var(--px6); border-radius: 4px; }
+:where(html:not(.omarchy) #view-usage) .row.stat .share i { border-radius: inherit; opacity: .9; }
+
+/* packUsage measures each card and supplies its gaps. Do not add margins
+   there or clip the ticks on meters with elapsed or marked positions. */
+:where(html:not(.omarchy) #view-usage) .subscription-usage .subscription-card { border-radius: 16px; }
+:where(html:not(.omarchy) #view-usage) .subscription-acct { background: var(--glass-control); border-radius: 11px; }
+:where(html:not(.omarchy) #view-usage) .subscription-head .us-more:not(:hover, .open) { background: transparent; }
+:where(html:not(.omarchy) #view-usage) .quota-all { border-radius: 11px; }
+:where(html:not(.omarchy) #view-usage) .qt th { padding-block: 8px; }
+
+/* Let ledFit choose its columns with the same horizontal measurements.
+   The tint around each status is drawn outside its text box. */
+:where(html:not(.omarchy) #view-usage) .led th { background: var(--glass-control); }
+:where(html:not(.omarchy) #view-usage) .led .st {
+  --status-tint: color-mix(in srgb, var(--green) 12%, transparent);
+  border-radius: 10px;
+  color: color-mix(in srgb, var(--green) 60%, var(--fg));
+  background: var(--status-tint);
+  box-shadow: 0 0 0 4px var(--status-tint);
+}
+:where(html:not(.omarchy) #view-usage) .led tr.bad .st { --status-tint: color-mix(in srgb, var(--red) 12%, transparent); }
+@supports not (color: color-mix(in srgb, red, blue)) {
+  :where(html:not(.omarchy) #view-usage) .led .st { --status-tint: rgba(30, 172, 99, .12); }
+  :where(html:not(.omarchy) #view-usage) .led tr.bad .st { --status-tint: rgba(230, 59, 48, .12); }
+}
+:where(html:not(.omarchy) #view-usage) .led tr.gone .st { --status-tint: var(--pill); color: var(--muted); }
+:where(html:not(.omarchy) #view-usage) .led-dash { gap: 14px; }
+:where(html:not(.omarchy) #view-usage) .led-pager { margin-top: 14px; }
+:where(html:not(.omarchy) #view-usage) .sess-grid { gap: 14px; margin-top: 14px; }
+
+@media (min-width: 1000px) and (min-height: 720px) {
+  :where(html:not(.omarchy) #view-usage) .usage-head { min-height: 38px; }
+  :where(html:not(.omarchy) #view-usage) .usage-head > .segs .opt { height: 30px; }
+  :where(html:not(.omarchy) #view-usage) .usage-refresh .sess-pick {
+    height: 30px;
+    border-radius: 16px;
+    background: var(--glass-control);
+    box-shadow: var(--glass-lift);
+  }
+  :where(html:not(.omarchy) #view-usage) .subscription-usage:not(.slim) .subscription-card { padding-block: 14px 13px; }
+  :where(html:not(.omarchy) #view-usage) .subscription-usage:not(.slim) .subscription-head b { font-size: 14px; }
+  :where(html:not(.omarchy) #view-usage) .sess-tools :is(.sess-pick, .sess-filter) { height: 32px; }
+  :where(html:not(.omarchy) #view-usage) .stats:not(.six) .kpi { padding: 18px; }
+  :where(html:not(.omarchy) #view-usage) .stats:not(.six) .kpi > b { font-size: clamp(23px, 2.2vw, 30px); }
+  :where(html:not(.omarchy) #view-usage) .stats:not(.six) :is(.kpi, .kpi-pick) > span { font-size: 12px; }
+  :where(html:not(.omarchy) #view-usage) .chart { padding-block: 18px 14px; }
+  :where(html:not(.omarchy)) #chart .bars { height: 116px; }
+  :where(html:not(.omarchy)) #chart :is(.bars, .labels) { gap: 5px; }
+  :where(html:not(.omarchy) #view-usage) .led-strip:not(.led-vias) .blk { padding-block: 15px; }
+  :where(html:not(.omarchy) #view-usage) :is(.led-trend, .led-heat, .led-speed, .led-up, .sess-card) { padding-block: 16px; }
+  :where(html:not(.omarchy) #view-usage) .led th { padding-block: 11px; }
+  :where(html:not(.omarchy) #view-usage) .led td { padding-block: 10px; }
+}

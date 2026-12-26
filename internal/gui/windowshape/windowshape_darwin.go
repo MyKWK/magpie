@@ -21,6 +21,20 @@ static int hasToolbar(void *p) { return ((NSWindow *)p).toolbar != nil; }
 
 static int isOpaque(void *p) { return ((NSWindow *)p).isOpaque; }
 
+// WebKit extends a point beyond the window. Check the visible content bounds.
+static int frosted(void *p) {
+	NSWindow *w = (NSWindow *)p;
+	NSView *page = [w performSelector:@selector(webView)];
+	if (!page || [[page valueForKey:@"drawsBackground"] boolValue]) return 0;
+	for (NSView *v in w.contentView.subviews) {
+		if (v == page) break;
+		if ([v isKindOfClass:NSVisualEffectView.class] &&
+			((NSVisualEffectView *)v).blendingMode == NSVisualEffectBlendingModeBehindWindow &&
+			NSContainsRect(v.frame, w.contentView.bounds)) return 1;
+	}
+	return 0;
+}
+
 static void lights(void *p, double *out) {
 	NSWindow *w = (NSWindow *)p;
 	NSWindowButton kinds[3] = {NSWindowCloseButton, NSWindowMiniaturizeButton, NSWindowZoomButton};
@@ -152,6 +166,7 @@ type Shape struct {
 	Lights   [3][2]float64 // each traffic light's middle: x from the window's left, y from its top
 	Titlebar float64       // the title bar's height
 	Toolbar  bool          // whether it has a toolbar
+	Frosted  bool          // the transparent page has a behind-window effect beneath it
 	Opaque   bool          // whether it is opaque, so the window server frames it by its corners
 	Menu     []string      // the title bar's right-click menu (TitlebarMenu)
 }
@@ -161,7 +176,7 @@ func Of(w unsafe.Pointer) Shape {
 	var out [7]C.double
 	C.lights(w, &out[0])
 	s := Shape{Radius: float64(C.cornerRadius(w)), Titlebar: float64(out[6]), Toolbar: C.hasToolbar(w) != 0,
-		Opaque: C.isOpaque(w) != 0, Menu: TitlebarMenu(w)}
+		Frosted: C.frosted(w) != 0, Opaque: C.isOpaque(w) != 0, Menu: TitlebarMenu(w)}
 	for i := range 3 {
 		s.Lights[i] = [2]float64{float64(out[2*i]), float64(out[2*i+1])}
 	}

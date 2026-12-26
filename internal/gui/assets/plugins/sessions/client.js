@@ -570,7 +570,7 @@ magpie.plugin("sessions", (ctx) => {
       // (a narrow window's head is a grid, where it can't)
       const fw = getComputedStyle(filter.parentElement).display === "flex" ? filter.offsetWidth : 0;
       const wide = (over) => over > 0 && (!fw || fw - over < 110);
-      const every = everyTab() && tabs.firstChild;
+      const every = everyTab() && tabs.querySelector(".opt");
       tabs.classList.remove("bare");
       let over = tabs.scrollWidth - Math.floor(room);
       // tabs that fit but for the one of every agent stay, without counts
@@ -592,6 +592,7 @@ magpie.plugin("sessions", (ctx) => {
     fitObserver = new ResizeObserver(fit);
     fitObserver.observe(page.querySelector(".sm-head"));
     fit();
+    if (data?.agents.length) slide(tabs, "sessions");
     if (keepFocus) (pick.hidden ? tabs.querySelector(".on") : pick)?.focus({ preventScroll: true });
   }
 

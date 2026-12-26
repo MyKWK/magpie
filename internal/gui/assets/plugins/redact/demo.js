@@ -395,7 +395,14 @@ function maskDemoBuild(body) {
   const seek = (t0) => { T = t0; if (vid.readyState >= 1) vid.currentTime = Math.min(t0, vid.duration - .02); };
   vid.addEventListener("loadedmetadata", () => seek(T));
   let lastScrub = -1;
-  const sync = () => { const v = Math.round(T / XQD_END * 200) * 5; if (v !== lastScrub) { lastScrub = v; scrub.value = v; } };
+  const fill = (v) => {
+    lastScrub = v;
+    scrub.style.setProperty("--fill", v / 10 + "%");
+  };
+  const sync = () => {
+    const v = Math.round(T / XQD_END * 200) * 5;
+    if (v !== lastScrub) { scrub.value = v; fill(v); }
+  };
   const live = () => open && seen && !document.hidden && root.isConnected && !$("#maskDemo")?.hidden;
   const setPlaying = (p) => {
     playing = p;
@@ -411,7 +418,7 @@ function maskDemoBuild(body) {
     scrub.setAttribute("aria-label", t("Where the demo is"));
   };
   play.onclick = () => setPlaying(!playing);
-  scrub.oninput = () => { setPlaying(false); seek(scrub.value / 1000 * XQD_END); render(T); };
+  scrub.oninput = () => { setPlaying(false); fill(scrub.valueAsNumber); seek(scrub.value / 1000 * XQD_END); render(T); };
 
   function frame(now) {
     raf = 0;
